@@ -1,0 +1,548 @@
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #0B111E;
+  --color-slate: #111827;
+  --color-electric: #3B82F6;
+  --color-flame: #F97316;
+  --color-ivory: #FFFFFF;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --nv-bg-black: #000000;
+  --nv-bg-deep: #050810;
+  --nv-bg-canvas: #090E1A;
+  --nv-bg-surface: #0F1626;
+  --nv-bg-slate: #151E30;
+
+  --nv-text-primary: #FFFFFF;
+  --nv-text-secondary: rgba(248, 250, 252, 0.78);
+  --nv-text-muted: rgba(148, 163, 184, 0.85);
+
+  --nv-blue: #3B82F6;
+  --nv-blue-bright: #60A5FA;
+  --nv-orange: #F97316;
+  --nv-orange-bright: #FB923C;
+  --nv-accent-violet: #8B5CF6;
+  --nv-accent-emerald: #10B981;
+
+  --nv-border-subtle: rgba(255, 255, 255, 0.1);
+  --nv-border-default: rgba(255, 255, 255, 0.22);
+  --nv-border-accent: rgba(59, 130, 246, 0.45);
+
+  --nv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nv-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--nv-bg-black);
+    color: var(--nv-text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  body {
+    background-color: var(--nv-bg-black);
+    color: var(--nv-text-primary);
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nv-blue);
+    outline-offset: 3px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+/* =========================================================
+   Tallium Route Fluidity & Buttery Object Animations
+   ========================================================= */
+@keyframes nvPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nv-page-enter {
+  animation: nvPageEnter 240ms var(--nv-ease-spring) both;
+}
+
+@keyframes nvOrbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nvOrbitReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes nvPulseSoft {
+  0%, 100% { opacity: 0.5; transform: scale(0.96); }
+  50% { opacity: 0.95; transform: scale(1.06); }
+}
+
+@keyframes nvGlowBreath {
+  0%, 100% { opacity: 0.38; transform: translate3d(-12px, -8px, 0) scale(0.98); }
+  50% { opacity: 0.68; transform: translate3d(16px, 12px, 0) scale(1.05); }
+}
+
+@keyframes nvFloatGentle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -14px, 0) scale(1.022); }
+}
+
+@keyframes nvNodeOrbitPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+@keyframes nvCursorBlink {
+  0%, 48% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes nvScrollLine {
+  0% { transform: translate3d(0, -6px, 0); opacity: 0.35; }
+  50% { transform: translate3d(0, 5px, 0); opacity: 1; }
+  100% { transform: translate3d(0, -6px, 0); opacity: 0.35; }
+}
+
+.nv-orbit-slow {
+  animation: nvOrbitSlow 16s linear infinite;
+  will-change: transform;
+}
+
+.nv-orbit-reverse {
+  animation: nvOrbitReverse 11s linear infinite;
+  will-change: transform;
+}
+
+.nv-pulse-soft {
+  animation: nvPulseSoft 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nv-glow-breath {
+  animation: nvGlowBreath 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nv-float-gentle {
+  animation: nvFloatGentle 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nv-node-pulse {
+  animation: nvNodeOrbitPulse 2.4s ease-in-out infinite;
+}
+
+.nv-cursor-blink {
+  animation: nvCursorBlink 0.72s infinite;
+}
+
+.nv-scroll-line {
+  animation: nvScrollLine 1.5s ease-in-out infinite;
+}
+
+/* =========================================================
+   Tallium Signature Blue -> Orange CTA & Gradient Accents
+   ========================================================= */
+.nv-btn-primary {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 48%, #F97316 100%);
+  background-size: 180% 180%;
+  background-position: 0% 50%;
+  color: #FFFFFF;
+  box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.55);
+  transition:
+    transform 180ms var(--nv-ease-spring),
+    box-shadow 220ms var(--nv-ease-spring),
+    background-position 280ms var(--nv-ease-out);
+  will-change: transform;
+}
+
+.nv-btn-primary:hover {
+  transform: translate3d(0, -2px, 0) scale(1.02);
+  background-position: 100% 50%;
+  box-shadow: 0 14px 36px -8px rgba(249, 115, 22, 0.55);
+}
+
+.nv-btn-primary:active {
+  transform: translate3d(0, 0, 0) scale(0.97);
+}
+
+/* =========================================================
+   Tallium Metallic Rim Card (.nv-rim-card)
+   ========================================================= */
+.nv-rim-card {
+  padding: 1px;
+  border-radius: 20px;
+  background: linear-gradient(332deg, #101726 0%, #334155 90%);
+  transition:
+    background 240ms var(--nv-ease-spring),
+    transform 240ms var(--nv-ease-spring),
+    box-shadow 240ms var(--nv-ease-spring);
+  will-change: transform;
+}
+
+.nv-rim-card:hover {
+  background: linear-gradient(135deg, var(--card-accent, #3B82F6) 0%, #F97316 100%);
+  transform: translate3d(0, -8px, 0) scale(1.012);
+  box-shadow: 0 22px 48px -18px color-mix(in srgb, var(--card-accent, #3B82F6) 45%, transparent);
+}
+
+.nv-rim-card-inner {
+  border-radius: 19px;
+  background: linear-gradient(160deg, #090E1A 0%, #030509 94%);
+}
+
+/* =========================================================
+   Tallium Hidden-Box-Until-Hover Card (.nv-reveal-box-card)
+   - At rest: NO visible outer frame, content floats on deep canvas
+   - On hover / focus / active: Smooth spring scale + Blue/Orange/Accent glow + icon burst
+   ========================================================= */
+.nv-reveal-box-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition:
+    transform 240ms var(--nv-ease-spring),
+    border-color 200ms var(--nv-ease-out),
+    background-color 200ms var(--nv-ease-out),
+    box-shadow 240ms var(--nv-ease-spring);
+  will-change: transform;
+}
+
+.nv-reveal-box-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      circle at 18% 18%,
+      color-mix(in srgb, var(--card-accent, #3B82F6) 28%, transparent) 0%,
+      color-mix(in srgb, var(--card-accent, #F97316) 9%, transparent) 48%,
+      transparent 78%
+    ),
+    linear-gradient(155deg, rgba(15, 23, 42, 0.94) 0%, rgba(5, 8, 16, 0.97) 100%);
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity 200ms var(--nv-ease-out),
+    transform 240ms var(--nv-ease-spring);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.nv-reveal-box-card:hover,
+.nv-reveal-box-card:focus-visible,
+.nv-reveal-box-card[data-active="true"] {
+  transform: translate3d(0, -8px, 0) scale(1.022);
+  border-color: color-mix(in srgb, var(--card-accent, #3B82F6) 68%, transparent);
+  box-shadow:
+    0 22px 48px -16px color-mix(in srgb, var(--card-accent, #3B82F6) 52%, transparent),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+.nv-reveal-box-card:hover::before,
+.nv-reveal-box-card:focus-visible::before,
+.nv-reveal-box-card[data-active="true"]::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.nv-reveal-icon-box {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition:
+    transform 240ms var(--nv-ease-spring),
+    background-color 180ms var(--nv-ease-out),
+    border-color 180ms var(--nv-ease-out),
+    color 160ms ease,
+    box-shadow 240ms var(--nv-ease-spring);
+  will-change: transform;
+}
+
+.nv-reveal-box-card:hover .nv-reveal-icon-box,
+.nv-reveal-box-card:focus-visible .nv-reveal-icon-box,
+.nv-reveal-box-card[data-active="true"] .nv-reveal-icon-box {
+  transform: translate3d(0, -4px, 0) scale(1.14) rotate(-4deg);
+  color: var(--card-accent, #3B82F6);
+  background-color: color-mix(in srgb, var(--card-accent, #3B82F6) 20%, #050810);
+  border-color: color-mix(in srgb, var(--card-accent, #3B82F6) 70%, transparent);
+  box-shadow: 0 12px 30px -6px color-mix(in srgb, var(--card-accent, #3B82F6) 78%, transparent);
+}
+
+/* =========================================================
+   Tallium Expertise / Sector Card (.nv-expertise-card)
+   ========================================================= */
+.nv-expertise-card {
+  position: relative;
+  padding: 1px;
+  border-radius: 20px;
+  background: linear-gradient(332deg, #0F172A 0%, #334155 90%);
+  transition:
+    transform 240ms var(--nv-ease-spring),
+    background 240ms var(--nv-ease-spring),
+    box-shadow 240ms var(--nv-ease-spring);
+  will-change: transform;
+}
+
+.nv-expertise-card:hover {
+  transform: translate3d(0, -8px, 0) scale(1.018);
+  background: linear-gradient(135deg, var(--card-accent, #3B82F6) 0%, #F97316 100%);
+  box-shadow: 0 24px 50px -18px color-mix(in srgb, var(--card-accent, #3B82F6) 50%, transparent);
+}
+
+.nv-expertise-card-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 19px;
+  background: linear-gradient(160deg, #080C15 0%, #020306 92%);
+}
+
+.nv-expertise-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 85% 15%,
+    color-mix(in srgb, var(--card-accent, #3B82F6) 35%, transparent) 0%,
+    transparent 68%
+  );
+  transition: opacity 220ms var(--nv-ease-out);
+  pointer-events: none;
+}
+
+.nv-expertise-card:hover .nv-expertise-glow {
+  opacity: 1;
+}
+
+.nv-expertise-icon-box {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #3B82F6) 68%, transparent);
+  background: color-mix(in srgb, var(--card-accent, #3B82F6) 22%, #050810);
+  color: var(--card-accent, #3B82F6);
+  box-shadow: 0 10px 28px -6px color-mix(in srgb, var(--card-accent, #3B82F6) 72%, transparent);
+  opacity: 0;
+  transform: scale(0.45) translate3d(0, 12px, 0);
+  transition:
+    opacity 180ms var(--nv-ease-out),
+    transform 240ms var(--nv-ease-spring);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.nv-expertise-card:hover .nv-expertise-icon-box,
+.nv-expertise-card:focus-within .nv-expertise-icon-box {
+  opacity: 1;
+  transform: scale(1.06) translate3d(0, 0, 0);
+}
+
+.nv-expertise-title {
+  padding-inline-start: 0px;
+  transition: padding-inline-start 240ms var(--nv-ease-spring), color 180ms ease;
+}
+
+.nv-expertise-card:hover .nv-expertise-title,
+.nv-expertise-card:focus-within .nv-expertise-title {
+  padding-inline-start: 56px;
+}
+
+.nv-expertise-corner {
+  opacity: 0.2;
+  transform: translate3d(12px, 12px, 0) scale(0.92);
+  transition:
+    opacity 220ms var(--nv-ease-out),
+    transform 240ms var(--nv-ease-spring);
+  will-change: transform, opacity;
+}
+
+.nv-expertise-card:hover .nv-expertise-corner,
+.nv-expertise-card:focus-within .nv-expertise-corner {
+  opacity: 0.95;
+  transform: translate3d(0, 0, 0) scale(1.05);
+}
+
+/* =========================================================
+   Tallium Icon Pop-Out Card (.nv-icon-pop-card)
+   ========================================================= */
+.nv-icon-pop-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 200ms var(--nv-ease-out),
+    border-color 200ms var(--nv-ease-out),
+    transform 240ms var(--nv-ease-spring),
+    box-shadow 240ms var(--nv-ease-spring);
+  will-change: transform;
+}
+
+.nv-icon-pop-card:hover {
+  transform: translate3d(0, -6px, 0) scale(1.008);
+}
+
+.nv-icon-pop-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 20% 20%,
+    color-mix(in srgb, var(--card-accent, #3B82F6) 30%, transparent) 0%,
+    transparent 72%
+  );
+  transition: opacity 200ms var(--nv-ease-out);
+  pointer-events: none;
+}
+
+.nv-icon-pop-card:hover .nv-icon-pop-bg,
+.nv-icon-pop-card[data-active="true"] .nv-icon-pop-bg {
+  opacity: 1;
+}
+
+/* =========================================================
+   Tallium Top-edge glowing service tab (.nv-service-tab)
+   ========================================================= */
+.nv-service-tab {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  transition: opacity 180ms ease, transform 220ms var(--nv-ease-spring);
+}
+
+.nv-service-tab:hover {
+  transform: translate3d(6px, 0, 0);
+}
+
+html[dir="rtl"] .nv-service-tab:hover {
+  transform: translate3d(-6px, 0, 0);
+}
+
+.nv-service-tab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: var(--tab-accent, #3B82F6);
+  filter: blur(13px);
+  opacity: 0;
+  transition: opacity 180ms var(--nv-ease-out);
+  pointer-events: none;
+}
+
+.nv-service-tab:hover::before,
+.nv-service-tab[data-active="true"]::before {
+  opacity: 1;
+}
+
+.nv-service-tab[data-active="true"] {
+  border-top-color: var(--tab-accent, #3B82F6);
+}
+
+/* =========================================================
+   Case Study Image Smooth Scale & Color Reveal (.nv-case-img)
+   ========================================================= */
+.nv-case-img {
+  filter: grayscale(38%) contrast(1.06) brightness(0.92);
+  transform: scale(1);
+  transition:
+    filter 280ms var(--nv-ease-out),
+    transform 300ms var(--nv-ease-spring);
+  will-change: transform, filter;
+}
+
+.group:hover .nv-case-img {
+  filter: grayscale(0%) contrast(1.06) brightness(1.05);
+  transform: scale(1.06);
+}
+
+/* Scroll-triggered reveal — ultra-fluid 220ms entrance */
+.nv-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.99);
+  transition:
+    opacity 220ms var(--nv-ease-spring),
+    transform 240ms var(--nv-ease-spring);
+  will-change: transform, opacity;
+}
+
+.nv-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .nv-reveal,
+  .nv-page-enter {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .nv-orbit-slow,
+  .nv-orbit-reverse,
+  .nv-pulse-soft,
+  .nv-glow-breath,
+  .nv-float-gentle,
+  .nv-node-pulse,
+  .nv-cursor-blink,
+  .nv-scroll-line {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

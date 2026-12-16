@@ -1,0 +1,6 @@
+{
+  "name": "NERAVEM",
+  "description": "Engineering the Future. Building with Purpose. Digital solutions designed and built with precision, reliability, and security in mind.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
