@@ -24,7 +24,7 @@ export function EditorialImage({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#050810] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#090E1A] ${aspectClass} ${className}`}
     >
       {!failed ? (
         <img
@@ -43,7 +43,7 @@ export function EditorialImage({
           role="img"
           aria-label={alt}
         >
-          <Layers className="h-7 w-7 text-[#3B82F6]" aria-hidden="true" />
+          <Layers className="h-7 w-7 text-[var(--accent)]" aria-hidden="true" />
           <p className="max-w-sm text-xs leading-relaxed text-[#CBD5E1]">{alt}</p>
         </div>
       )}

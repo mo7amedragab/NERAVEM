@@ -14,13 +14,15 @@ interface AboutPageProps {
 export function AboutPage({ content, onNavigate }: AboutPageProps) {
   const { about } = content;
 
+  const pillarColors = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981'];
+
   return (
     <div>
       {/* Page Hero */}
       <section className="border-b border-[var(--nv-border-subtle)] bg-[#050810]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-3xl space-y-5">
-            <p className="font-mono-tech text-xs tracking-wide text-[#60A5FA]">{about.kicker}</p>
+            <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">{about.kicker}</p>
             <h1 className="headline-balance text-[clamp(2.125rem,3.6vw,3.35rem)] font-semibold leading-[1.1] tracking-tight text-[#FFFFFF]">
               {about.title}
             </h1>
@@ -75,19 +77,27 @@ export function AboutPage({ content, onNavigate }: AboutPageProps) {
           </Reveal>
 
           <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {about.philosophyPillars.map((pillar, idx) => (
-              <Reveal key={pillar.index} delayMs={idx * 50}>
-                <div className="nv-rim-card h-full">
-                  <article className="nv-rim-card-inner h-full p-7 sm:p-8">
-                    <span className="font-mono-tech text-xs text-[#60A5FA]">{pillar.index}</span>
-                    <h3 className="mt-3 text-xl font-semibold text-[#FFFFFF]">{pillar.title}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                      {pillar.detail}
-                    </p>
-                  </article>
-                </div>
-              </Reveal>
-            ))}
+            {about.philosophyPillars.map((pillar, idx) => {
+              const color = pillarColors[idx % pillarColors.length];
+              return (
+                <Reveal key={pillar.index} delayMs={idx * 60}>
+                  <div
+                    style={{ '--card-accent': color } as React.CSSProperties}
+                    className="nv-rim-card h-full"
+                  >
+                    <article className="nv-rim-card-inner h-full p-7 sm:p-8">
+                      <span className="font-mono-tech text-xs" style={{ color }}>
+                        {pillar.index}
+                      </span>
+                      <h3 className="mt-3 text-xl font-semibold text-[#FFFFFF]">{pillar.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+                        {pillar.detail}
+                      </p>
+                    </article>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -97,7 +107,7 @@ export function AboutPage({ content, onNavigate }: AboutPageProps) {
         <div className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
             <Reveal>
-              <div className="h-full space-y-4 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#050810] p-7 sm:p-8">
+              <div className="h-full space-y-4 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#0F1626] p-7 sm:p-8">
                 <h2 className="text-xl font-semibold text-[#FFFFFF]">{about.qualityTitle}</h2>
                 <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
                   {about.qualityBody}
@@ -105,7 +115,7 @@ export function AboutPage({ content, onNavigate }: AboutPageProps) {
               </div>
             </Reveal>
             <Reveal delayMs={60}>
-              <div className="h-full space-y-4 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#050810] p-7 sm:p-8">
+              <div className="h-full space-y-4 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#0F1626] p-7 sm:p-8">
                 <h2 className="text-xl font-semibold text-[#FFFFFF]">{about.visionTitle}</h2>
                 <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
                   {about.visionBody}

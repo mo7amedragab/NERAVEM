@@ -52,23 +52,25 @@ export function ProjectScopeWizard({
   const totalSteps = 4;
   const progressPercent = step >= totalSteps ? 100 : ((step + 1) / totalSteps) * 100;
 
+  const optionColors = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981'];
+
   return (
-    <div className="rounded-[24px] border border-[#3B82F6]/30 bg-[#050810] p-6 shadow-[0_24px_80px_-28px_rgba(59,130,246,0.3)] sm:p-10">
+    <div className="rounded-[24px] border border-[var(--nv-border-accent)] bg-[#090E1A] p-6 shadow-[0_24px_80px_-28px_rgba(59,130,246,0.22)] sm:p-10">
       {/* Progress & Controls Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FFFFFF]/10 pb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#3B82F6]/45 bg-[#3B82F6]/15 text-[#60A5FA]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[var(--nv-border-accent)] bg-[#0F1626] text-[var(--accent)]">
             <Compass className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-mono-tech text-xs text-[#60A5FA]">
+            <p className="font-mono-tech text-xs text-[var(--accent)]">
               {step < totalSteps
                 ? `${planner.stepLabel} ${step + 1} ${planner.ofLabel} ${totalSteps}`
                 : planner.recommendationKicker}
             </p>
-            <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-white/10 sm:w-56">
+            <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-[#FFFFFF]/10 sm:w-56">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#F97316] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#F97316] transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -80,7 +82,7 @@ export function ProjectScopeWizard({
             <button
               type="button"
               onClick={() => setStep((prev) => Math.max(0, prev - 1))}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-white/40 hover:text-[#FFFFFF]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#FFFFFF]/15 px-4 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#FFFFFF]/40 hover:text-[#FFFFFF]"
             >
               <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               <span>{planner.backLabel}</span>
@@ -90,7 +92,7 @@ export function ProjectScopeWizard({
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[#F97316] hover:text-[#FFFFFF]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#FFFFFF]/15 px-4 py-1.5 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[var(--accent)] hover:text-[#FFFFFF]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{planner.restartLabel}</span>
@@ -102,135 +104,148 @@ export function ProjectScopeWizard({
       {/* Step 1: Goal */}
       {step === 0 && (
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {planner.goals.map((option, idx) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => {
-                setGoalId(option.id);
-                setStep(1);
-              }}
-              style={{ ['--card-accent' as string]: idx % 2 === 0 ? '#3B82F6' : '#F97316' }}
-              className="nv-reveal-box-card group flex flex-col justify-between gap-4 border border-white/10 bg-[#090E1A]/80 p-5 text-start sm:p-6"
-            >
-              <div className="relative z-10 flex w-full items-center justify-between">
-                <span
-                  className="font-mono-tech text-xs"
-                  style={{ color: idx % 2 === 0 ? '#60A5FA' : '#FB923C' }}
-                >
-                  0{idx + 1}
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 text-[#60A5FA] opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="relative z-10 space-y-1.5">
-                <h3 className="text-base font-semibold text-[#FFFFFF] sm:text-lg">
-                  {option.title}
-                </h3>
-                <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
-                  {option.subtitle}
-                </p>
-              </div>
-            </button>
-          ))}
+          {planner.goals.map((option, idx) => {
+            const color = optionColors[idx % optionColors.length];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setGoalId(option.id);
+                  setStep(1);
+                }}
+                style={{ '--card-accent': color } as React.CSSProperties}
+                className="nv-reveal-box-card group flex flex-col justify-between gap-4 p-5 text-start sm:p-6"
+              >
+                <div className="relative z-10 flex w-full items-center justify-between">
+                  <span className="font-mono-tech text-xs" style={{ color }}>
+                    0{idx + 1}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                    style={{ color }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="relative z-10 space-y-1.5">
+                  <h3 className="text-base font-semibold text-[#FFFFFF] sm:text-lg">
+                    {option.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+                    {option.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {/* Step 2: Readiness */}
       {step === 1 && (
         <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {planner.readinessOptions.map((option, idx) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => {
-                setReadinessId(option.id);
-                setStep(2);
-              }}
-              style={{ ['--card-accent' as string]: '#3B82F6' }}
-              className="nv-reveal-box-card group flex flex-col justify-between gap-4 border border-white/10 bg-[#090E1A]/80 p-5 text-start sm:p-6"
-            >
-              <div className="relative z-10 flex w-full items-center justify-between">
-                <span className="font-mono-tech text-xs text-[#60A5FA]">0{idx + 1}</span>
-                <ArrowRight
-                  className="h-4 w-4 text-[#60A5FA] opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="relative z-10 space-y-1.5">
-                <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
-                <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
-                  {option.subtitle}
-                </p>
-              </div>
-            </button>
-          ))}
+          {planner.readinessOptions.map((option, idx) => {
+            const color = optionColors[idx % optionColors.length];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setReadinessId(option.id);
+                  setStep(2);
+                }}
+                style={{ '--card-accent': color } as React.CSSProperties}
+                className="nv-reveal-box-card group flex flex-col justify-between gap-4 p-5 text-start sm:p-6"
+              >
+                <div className="relative z-10 flex w-full items-center justify-between">
+                  <span className="font-mono-tech text-xs" style={{ color }}>0{idx + 1}</span>
+                  <ArrowRight
+                    className="h-4 w-4 opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                    style={{ color }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="relative z-10 space-y-1.5">
+                  <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
+                  <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+                    {option.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {/* Step 3: Languages */}
       {step === 2 && (
         <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {planner.languageOptions.map((option, idx) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => {
-                setLangChoiceId(option.id);
-                setStep(3);
-              }}
-              style={{ ['--card-accent' as string]: '#10B981' }}
-              className="nv-reveal-box-card group flex flex-col justify-between gap-4 border border-white/10 bg-[#090E1A]/80 p-5 text-start sm:p-6"
-            >
-              <div className="relative z-10 flex w-full items-center justify-between">
-                <span className="font-mono-tech text-xs text-[#10B981]">0{idx + 1}</span>
-                <ArrowRight
-                  className="h-4 w-4 text-[#10B981] opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="relative z-10 space-y-1.5">
-                <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
-                <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
-                  {option.subtitle}
-                </p>
-              </div>
-            </button>
-          ))}
+          {planner.languageOptions.map((option, idx) => {
+            const color = optionColors[idx % optionColors.length];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setLangChoiceId(option.id);
+                  setStep(3);
+                }}
+                style={{ '--card-accent': color } as React.CSSProperties}
+                className="nv-reveal-box-card group flex flex-col justify-between gap-4 p-5 text-start sm:p-6"
+              >
+                <div className="relative z-10 flex w-full items-center justify-between">
+                  <span className="font-mono-tech text-xs" style={{ color }}>0{idx + 1}</span>
+                  <ArrowRight
+                    className="h-4 w-4 opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                    style={{ color }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="relative z-10 space-y-1.5">
+                  <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
+                  <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+                    {option.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {/* Step 4: Timeline */}
       {step === 3 && (
         <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {planner.timelineOptions.map((option, idx) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => {
-                setTimelineId(option.id);
-                setStep(4);
-              }}
-              style={{ ['--card-accent' as string]: '#F97316' }}
-              className="nv-reveal-box-card group flex flex-col justify-between gap-4 border border-white/10 bg-[#090E1A]/80 p-5 text-start sm:p-6"
-            >
-              <div className="relative z-10 flex w-full items-center justify-between">
-                <span className="font-mono-tech text-xs text-[#FB923C]">0{idx + 1}</span>
-                <ArrowRight
-                  className="h-4 w-4 text-[#FB923C] opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="relative z-10 space-y-1.5">
-                <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
-                <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
-                  {option.subtitle}
-                </p>
-              </div>
-            </button>
-          ))}
+          {planner.timelineOptions.map((option, idx) => {
+            const color = optionColors[idx % optionColors.length];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setTimelineId(option.id);
+                  setStep(4);
+                }}
+                style={{ '--card-accent': color } as React.CSSProperties}
+                className="nv-reveal-box-card group flex flex-col justify-between gap-4 p-5 text-start sm:p-6"
+              >
+                <div className="relative z-10 flex w-full items-center justify-between">
+                  <span className="font-mono-tech text-xs" style={{ color }}>0{idx + 1}</span>
+                  <ArrowRight
+                    className="h-4 w-4 opacity-65 transition-transform group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                    style={{ color }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="relative z-10 space-y-1.5">
+                  <h3 className="text-base font-semibold text-[#FFFFFF]">{option.title}</h3>
+                  <p className="text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+                    {option.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -253,7 +268,7 @@ export function ProjectScopeWizard({
                 <span aria-hidden="true">·</span>
                 <span>{selectedLang.title}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#FB923C]">{selectedTimeline.paceNote}</span>
+                <span className="text-[#10B981]">{selectedTimeline.paceNote}</span>
               </div>
 
               <div className="space-y-2.5 pt-2">
@@ -277,12 +292,12 @@ export function ProjectScopeWizard({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-6 rounded-[18px] border border-white/10 bg-[#090E1A] p-6 lg:col-span-5">
+            <div className="flex flex-col justify-between gap-6 rounded-[18px] border border-[#FFFFFF]/10 bg-[#0F1626] p-6 lg:col-span-5">
               <div className="space-y-2">
                 <p className="font-mono-tech text-xs text-[#94A3B8]">
                   {planner.estimatedPaceLabel}
                 </p>
-                <p className="text-2xl font-semibold tabular-nums text-[#60A5FA]">
+                <p className="text-2xl font-semibold tabular-nums text-[#F97316]">
                   {selectedGoal.paceBase}
                 </p>
                 <p className="text-xs leading-relaxed text-[#94A3B8]">
