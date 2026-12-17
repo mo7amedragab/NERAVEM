@@ -22,9 +22,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-[#000000] px-6 text-center text-[#FFFFFF]">
-          <div className="max-w-md space-y-5 rounded-[22px] border border-white/15 bg-[#050810] p-8">
-            <p className="font-mono-tech text-xs tracking-wider text-[#60A5FA]">NERAVEM</p>
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[#050810] px-6 text-center text-[#FFFFFF]">
+          <div className="max-w-md space-y-5 rounded-[22px] border border-[#FFFFFF]/15 bg-[#0F1626] p-8">
+            <p className="font-mono-tech text-xs tracking-wider text-[var(--accent)]">NERAVEM</p>
             <h1 className="text-xl font-semibold">
               Something went wrong / حدث خطأ غير متوقع
             </h1>

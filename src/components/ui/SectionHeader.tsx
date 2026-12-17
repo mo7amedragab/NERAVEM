@@ -16,7 +16,7 @@ export function SectionHeader({
   const alignClasses = align === 'center' ? 'mx-auto text-center' : '';
   return (
     <div className={`max-w-3xl space-y-4 ${alignClasses} ${className}`}>
-      <p className="font-mono-tech text-xs tracking-wide text-[#60A5FA]">
+      <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
         {kicker}
       </p>
       <h2 className="headline-balance text-2xl font-semibold tracking-tight text-[#FFFFFF] sm:text-3xl lg:text-[2.25rem] lg:leading-[1.15]">

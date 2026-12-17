@@ -128,8 +128,8 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
               aria-pressed={isActive}
               className={`min-h-[40px] rounded-full border px-4 py-2 text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'border-[#3B82F6] bg-[#3B82F6] text-[#FFFFFF] font-semibold shadow-[0_6px_20px_-6px_rgba(59,130,246,0.75)]'
-                  : 'border-white/15 bg-transparent text-[#CBD5E1] hover:border-white/40 hover:text-[#FFFFFF]'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[#FFFFFF] font-semibold shadow-[0_6px_20px_-6px_color-mix(in_srgb,var(--accent)_65%,transparent)]'
+                  : 'border-[#FFFFFF]/15 bg-transparent text-[#CBD5E1] hover:border-[var(--accent)] hover:text-[#FFFFFF]'
               }`}
             >
               {category.label}
@@ -138,7 +138,7 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
         })}
       </div>
 
-      {/* Tallium Hidden-Box-Until-Hover Grid + Dedicated Modal View on Click */}
+      {/* Hidden-Box-Until-Hover Grid + Dedicated Modal View on Click */}
       <div
         ref={gridRef}
         onMouseMove={handleMouseMove}
@@ -151,8 +151,8 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
         <div
           className="pointer-events-none absolute -inset-10 rounded-[28px] transition-opacity duration-300"
           style={{
-            opacity: spotlight.visible ? 0.78 : 0.32,
-            background: `radial-gradient(circle 420px at ${spotlight.x}% ${spotlight.y}%, ${activeTech.accentHex}38 0%, transparent 70%)`,
+            opacity: spotlight.visible ? 0.72 : 0.26,
+            background: `radial-gradient(circle 420px at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, ${activeTech?.accentHex || 'var(--accent)'} 26%, transparent) 0%, transparent 70%)`,
           }}
           aria-hidden="true"
         />
@@ -171,7 +171,7 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
                 }}
                 onMouseEnter={() => setActiveTechId(item.id)}
                 aria-pressed={isSelected}
-                style={{ ['--card-accent' as string]: item.accentHex }}
+                style={{ '--card-accent': item.accentHex } as React.CSSProperties}
                 className="nv-reveal-box-card group flex min-h-[195px] flex-col items-start justify-between p-6 text-start sm:p-7"
               >
                 <div className="relative z-10 flex w-full items-center justify-between gap-4">
@@ -189,7 +189,7 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
                       {item.name}
                     </h3>
                     <span
-                      className="inline-flex items-center gap-1 font-mono-tech text-[11px] opacity-65 transition-all duration-200 group-hover:opacity-100"
+                      className="inline-flex items-center gap-1 font-mono-tech text-[11px] opacity-70 transition-all duration-200 group-hover:opacity-100"
                       style={{ color: item.accentHex }}
                     >
                       <span className="hidden sm:inline">{content.home.clickCueLabel}</span>
@@ -199,7 +199,7 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
                       />
                     </span>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#94A3B8] transition-colors duration-200 group-hover:text-[#E2E8F0]">
+                  <p className="text-sm leading-relaxed text-[#94A3B8] transition-colors duration-200 group-hover:text-[#CBD5E1]">
                     {item.role}
                   </p>
                 </div>
@@ -211,7 +211,7 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
 
       {/* Active Technology Summary Strip */}
       {activeTech && (
-        <div className="mt-6 flex flex-col gap-2 rounded-[16px] border border-white/10 bg-[#050810]/85 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mt-6 flex flex-col gap-2 rounded-[16px] border border-[#FFFFFF]/10 bg-[#0F1626]/85 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span
               className="h-2.5 w-2.5 rounded-full shrink-0 transition-colors"

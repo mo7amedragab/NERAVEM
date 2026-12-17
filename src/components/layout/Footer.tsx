@@ -1,5 +1,7 @@
+import { Mail, Phone } from 'lucide-react';
 import { Language, PageId } from '../../types';
 import { SiteContent } from '../../i18n/content';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../../config/contact';
 import { BrandLogo } from '../ui/BrandLogo';
 
 interface FooterProps {
@@ -123,6 +125,22 @@ export function Footer({
             <p className="text-xs leading-relaxed text-[#94A3B8]">
               {content.footer.inquiryNote}
             </p>
+            <div className="space-y-2 text-xs text-[#CBD5E1]" dir="ltr">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="flex items-center gap-2 transition-colors hover:text-[#FFFFFF]"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" aria-hidden="true" />
+                <span>{CONTACT_EMAIL}</span>
+              </a>
+              <a
+                href={`tel:${CONTACT_PHONE.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2 transition-colors hover:text-[#FFFFFF]"
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[#F97316]" aria-hidden="true" />
+                <span>{CONTACT_PHONE}</span>
+              </a>
+            </div>
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
@@ -143,7 +161,7 @@ export function Footer({
         </div>
       </div>
 
-      {/* Bottom Legal & Language Tier (Tallium 2-tier dark slate bottom bar) */}
+      {/* Bottom Legal & Language Tier */}
       <div className="border-t border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-[#94A3B8] sm:flex-row sm:px-6 lg:px-8">
           <p>{content.footer.copyright}</p>

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
-import { Check, Cloud, Copy, Database, Info, LogIn, RotateCcw } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import { Check, Cloud, Copy, Database, Info, LogIn, Mail, MessageSquare, Phone, RotateCcw } from 'lucide-react';
 import { InquiryFormData, InquiryFormErrors, Language } from '../types';
 import { SiteContent } from '../i18n/content';
-import { createProjectInquiry, signInWithGooglePopup } from '../lib/firebase';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP } from '../config/contact';
 
 interface ContactPageProps {
   content: SiteContent;
@@ -13,6 +13,7 @@ interface ContactPageProps {
   prefillDomainFocus?: string;
   prefillSummary?: string;
   onOpenAuth: () => void;
+  onUserAuthenticated?: (user: User) => void;
 }
 
 const INITIAL_FORM: InquiryFormData = {
@@ -35,6 +36,7 @@ export function ContactPage({
   prefillDomainFocus,
   prefillSummary,
   onOpenAuth,
+  onUserAuthenticated,
 }: ContactPageProps) {
   const { contact } = content;
   const { form } = contact;
@@ -122,6 +124,7 @@ export function ContactPage({
     setSavingToCloud(true);
     setCloudError(null);
     try {
+      const { createProjectInquiry } = await import('../lib/firebase');
       const id = await createProjectInquiry(activeUser, brief);
       setSavedDocId(id);
     } catch {
@@ -159,6 +162,8 @@ export function ContactPage({
 
     if (user) {
       await persistBrief(user, cleanBrief);
+    } else {
+      window.location.href = buildMailtoHref(cleanBrief);
     }
   };
 
@@ -167,7 +172,9 @@ export function ContactPage({
     setSavingToCloud(true);
     setCloudError(null);
     try {
+      const { signInWithGooglePopup } = await import('../lib/firebase');
       const signedInUser = await signInWithGooglePopup();
+      onUserAuthenticated?.(signedInUser);
       await persistBrief(signedInUser, submittedBrief);
     } catch {
       setCloudError(
@@ -186,27 +193,31 @@ export function ContactPage({
     return list.find((item) => item.value === value)?.label ?? value;
   };
 
-  const handleCopyBrief = async () => {
-    if (!submittedBrief) return;
-    const lines = [
-      `${form.nameLabel}: ${submittedBrief.name}`,
-      `${form.emailLabel}: ${submittedBrief.email}`,
-      submittedBrief.company ? `${form.companyLabel}: ${submittedBrief.company}` : null,
-      `${form.projectTypeLabel}: ${getLabelForValue(
-        form.projectTypes,
-        submittedBrief.projectType
-      )}`,
-      submittedBrief.domainFocus ? `Domain: ${submittedBrief.domainFocus}` : null,
-      submittedBrief.budgetRange
-        ? `${form.budgetLabel}: ${getLabelForValue(
-            form.budgetRanges,
-            submittedBrief.budgetRange
-          )}`
+  const buildBriefBody = (brief: InquiryFormData): string =>
+    [
+      `${form.nameLabel}: ${brief.name}`,
+      `${form.emailLabel}: ${brief.email}`,
+      brief.company ? `${form.companyLabel}: ${brief.company}` : null,
+      `${form.projectTypeLabel}: ${getLabelForValue(form.projectTypes, brief.projectType)}`,
+      brief.domainFocus ? `Domain: ${brief.domainFocus}` : null,
+      brief.budgetRange
+        ? `${form.budgetLabel}: ${getLabelForValue(form.budgetRanges, brief.budgetRange)}`
         : null,
-      `${form.descriptionLabel}: ${submittedBrief.description}`,
+      `${form.descriptionLabel}: ${brief.description}`,
     ]
       .filter(Boolean)
       .join('\n');
+
+  const buildMailtoHref = (brief: InquiryFormData): string => {
+    const projectLabel = getLabelForValue(form.projectTypes, brief.projectType);
+    const subject = `NERAVEM Project Brief — ${projectLabel} (${brief.name})`;
+    const body = buildBriefBody(brief);
+    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const handleCopyBrief = async () => {
+    if (!submittedBrief) return;
+    const lines = buildBriefBody(submittedBrief);
 
     try {
       await navigator.clipboard.writeText(lines);
@@ -236,7 +247,7 @@ export function ContactPage({
       <section className="border-b border-[var(--nv-border-subtle)] bg-[#050810]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-3xl space-y-5">
-            <p className="font-mono-tech text-xs tracking-wide text-[#60A5FA]">
+            <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
               {contact.kicker}
             </p>
             <h1 className="headline-balance text-[clamp(2.25rem,3.8vw,3.5rem)] font-semibold leading-[1.08] tracking-tight text-[#FFFFFF]">
@@ -256,9 +267,9 @@ export function ContactPage({
             {/* Left Guidance Column */}
             <div className="space-y-8 lg:col-span-5">
               {/* Live Database & Login Sync Card */}
-              <div className="rounded-[20px] border border-[var(--nv-border-accent)] bg-[#050810] p-6 space-y-4">
+              <div className="space-y-4 rounded-[20px] border border-[var(--nv-border-accent)] bg-[#0F1626] p-6">
                 <div className="flex items-start gap-3">
-                  <Database className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" aria-hidden="true" />
+                  <Database className="mt-0.5 h-5 w-5 shrink-0 text-[#3B82F6]" aria-hidden="true" />
                   <div className="space-y-1.5">
                     <h2 className="text-sm font-semibold text-[#FFFFFF]">
                       {user
@@ -281,7 +292,7 @@ export function ContactPage({
                 <button
                   type="button"
                   onClick={onOpenAuth}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA]"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#FFFFFF]/20 px-4 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA]"
                 >
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
@@ -296,24 +307,60 @@ export function ContactPage({
                 </button>
               </div>
 
+              {/* Direct Contact Channels */}
+              <div className="space-y-4 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#0F1626] p-6">
+                <h2 className="font-mono-tech text-xs tracking-wide text-[#94A3B8]">
+                  {language === 'ar' ? 'قنوات التواصل المباشر' : 'Direct Channels'}
+                </h2>
+                <div className="space-y-3 text-sm text-[#FFFFFF]" dir="ltr">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="flex items-center gap-3 transition-colors hover:text-[#60A5FA]"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-[#3B82F6]" aria-hidden="true" />
+                    <span>{CONTACT_EMAIL}</span>
+                  </a>
+                  <a
+                    href={`tel:${CONTACT_PHONE.replace(/\s+/g, '')}`}
+                    className="flex items-center gap-3 transition-colors hover:text-[#FB923C]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#F97316]" aria-hidden="true" />
+                    <span>{CONTACT_PHONE}</span>
+                  </a>
+                  <a
+                    href={CONTACT_WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 transition-colors hover:text-[#34D399]"
+                  >
+                    <MessageSquare className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
               <div className="space-y-5">
                 <h2 className="text-xl font-semibold text-[#FFFFFF]">
                   {contact.guidanceTitle}
                 </h2>
                 <div className="divide-y divide-[var(--nv-border-subtle)] border-y border-[var(--nv-border-subtle)]">
-                  {contact.guidanceItems.map((item) => (
-                    <div key={item.index} className="space-y-1.5 py-5">
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-mono-tech text-xs text-[#60A5FA]">
-                          {item.index}
-                        </span>
-                        <h3 className="text-base font-semibold text-[#FFFFFF]">
-                          {item.title}
-                        </h3>
+                  {contact.guidanceItems.map((item, idx) => {
+                    const colors = ['#3B82F6', '#F97316', '#8B5CF6'];
+                    const color = colors[idx % colors.length];
+                    return (
+                      <div key={item.index} className="space-y-1.5 py-5">
+                        <div className="flex items-baseline gap-3">
+                          <span className="font-mono-tech text-xs" style={{ color }}>
+                            {item.index}
+                          </span>
+                          <h3 className="text-base font-semibold text-[#FFFFFF]">
+                            {item.title}
+                          </h3>
+                        </div>
+                        <p className="text-sm leading-relaxed text-[#CBD5E1]">{item.detail}</p>
                       </div>
-                      <p className="text-sm leading-relaxed text-[#CBD5E1]">{item.detail}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -322,7 +369,7 @@ export function ContactPage({
             <div className="lg:col-span-7">
               {submittedBrief ? (
                 <div
-                  className="space-y-6 rounded-[20px] border border-[#3B82F6]/50 bg-[#050810] p-6 sm:p-10"
+                  className="space-y-6 rounded-[20px] border border-[#10B981]/50 bg-[#0F1626] p-6 sm:p-10"
                   role="status"
                   aria-live="polite"
                 >
@@ -344,7 +391,7 @@ export function ContactPage({
 
                   {/* Cloud Persistence Status Banner */}
                   {savingToCloud && (
-                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#090E1A] px-4 py-3 text-xs text-[#60A5FA]">
+                    <div className="flex items-center gap-2 rounded-xl border border-[#FFFFFF]/10 bg-[#090E1A] px-4 py-3 text-xs text-[#60A5FA]">
                       <Cloud className="h-4 w-4 animate-pulse" aria-hidden="true" />
                       <span>
                         {language === 'ar'
@@ -355,14 +402,14 @@ export function ContactPage({
                   )}
 
                   {cloudError && (
-                    <div className="flex items-center gap-2 rounded-xl border border-[#F97316]/40 bg-[#F97316]/10 px-4 py-3 text-xs text-[#FB923C]">
+                    <div className="flex items-center gap-2 rounded-xl border border-[#F97316]/45 bg-[#F97316]/12 px-4 py-3 text-xs text-[#F97316]">
                       <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{cloudError}</span>
                     </div>
                   )}
 
                   {!user && !savedDocId && !savingToCloud && (
-                    <div className="flex flex-col gap-3 rounded-xl border border-[#10B981]/35 bg-[#10B981]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 rounded-xl border border-[#3B82F6]/35 bg-[#3B82F6]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-xs leading-relaxed text-[#FFFFFF]">
                         {language === 'ar'
                           ? 'سجّل الدخول بحساب Google لحفظ هذا الطلب في بوابة العملاء السحابية.'
@@ -371,7 +418,7 @@ export function ContactPage({
                       <button
                         type="button"
                         onClick={() => void handleSignInAndSave()}
-                        className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#10B981] bg-[#10B981] px-4 py-1.5 text-xs font-semibold text-[#000000] transition-colors hover:bg-[#34D399]"
+                        className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#3B82F6] bg-[#3B82F6] px-4 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-opacity hover:opacity-90"
                       >
                         <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -381,7 +428,7 @@ export function ContactPage({
                     </div>
                   )}
 
-                  <div className="space-y-4 border-t border-white/10 pt-6">
+                  <div className="space-y-4 border-t border-[#FFFFFF]/10 pt-6">
                     <h3 className="font-mono-tech text-xs text-[#60A5FA]">
                       {form.confirmation.summaryHeading}
                     </h3>
@@ -417,7 +464,7 @@ export function ContactPage({
                           <dt className="text-xs text-[#94A3B8]">
                             {language === 'ar' ? 'القطاع المستهدف' : 'Target Sector'}
                           </dt>
-                          <dd className="mt-1 text-sm font-medium text-[#FB923C]">
+                          <dd className="mt-1 text-sm font-medium text-[#F97316]">
                             {submittedBrief.domainFocus}
                           </dd>
                         </div>
@@ -439,7 +486,7 @@ export function ContactPage({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
+                  <div className="flex flex-wrap items-center gap-4 border-t border-[#FFFFFF]/10 pt-6">
                     <button
                       type="button"
                       onClick={handleCopyBrief}
@@ -454,6 +501,16 @@ export function ContactPage({
                         {copied ? form.confirmation.copiedButton : form.confirmation.copyButton}
                       </span>
                     </button>
+
+                    {!user && (
+                      <a
+                        href={buildMailtoHref(submittedBrief)}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFFFFF]/30 px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[var(--accent)]"
+                      >
+                        <Mail className="h-4 w-4" aria-hidden="true" />
+                        <span>{language === 'ar' ? 'فتح في تطبيق البريد' : 'Open Email App'}</span>
+                      </a>
+                    )}
 
                     {savedDocId && (
                       <button
@@ -471,7 +528,7 @@ export function ContactPage({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[#3B82F6]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFFFFF]/30 px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[var(--accent)]"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       <span>{form.confirmation.resetButton}</span>
@@ -482,7 +539,7 @@ export function ContactPage({
                 <form
                   onSubmit={(e) => void handleSubmit(e)}
                   noValidate
-                  className="space-y-6 rounded-[20px] border border-white/10 bg-[#050810] p-6 sm:p-10"
+                  className="space-y-6 rounded-[20px] border border-[#FFFFFF]/10 bg-[#0F1626] p-6 sm:p-10"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-[#94A3B8]">{form.requiredNote}</p>
@@ -516,12 +573,12 @@ export function ContactPage({
                         placeholder={form.namePlaceholder}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'inquiry-name-error' : undefined}
-                        className={`min-h-[44px] w-full rounded-xl border bg-[#0F1626] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/70 transition-colors focus:border-[#3B82F6] focus:outline-none ${
-                          errors.name ? 'border-[#F97316]' : 'border-white/15'
+                        className={`min-h-[44px] w-full rounded-xl border bg-[#162036] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/75 transition-colors focus:border-[var(--accent)] focus:outline-none ${
+                          errors.name ? 'border-[#F97316]' : 'border-[#FFFFFF]/15'
                         }`}
                       />
                       {errors.name && (
-                        <p id="inquiry-name-error" role="alert" className="text-xs text-[#FB923C]">
+                        <p id="inquiry-name-error" role="alert" className="text-xs text-[#F97316]">
                           {errors.name}
                         </p>
                       )}
@@ -550,12 +607,12 @@ export function ContactPage({
                         placeholder={form.emailPlaceholder}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'inquiry-email-error' : undefined}
-                        className={`min-h-[44px] w-full rounded-xl border bg-[#0F1626] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/70 transition-colors focus:border-[#3B82F6] focus:outline-none ${
-                          errors.email ? 'border-[#F97316]' : 'border-white/15'
+                        className={`min-h-[44px] w-full rounded-xl border bg-[#162036] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/75 transition-colors focus:border-[var(--accent)] focus:outline-none ${
+                          errors.email ? 'border-[#F97316]' : 'border-[#FFFFFF]/15'
                         }`}
                       />
                       {errors.email && (
-                        <p id="inquiry-email-error" role="alert" className="text-xs text-[#FB923C]">
+                        <p id="inquiry-email-error" role="alert" className="text-xs text-[#F97316]">
                           {errors.email}
                         </p>
                       )}
@@ -581,7 +638,7 @@ export function ContactPage({
                       value={formData.company}
                       onChange={(e) => handleFieldChange('company', e.target.value)}
                       placeholder={form.companyPlaceholder}
-                      className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0F1626] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/70 transition-colors focus:border-[#3B82F6] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#FFFFFF]/15 bg-[#162036] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#94A3B8]/75 transition-colors focus:border-[var(--accent)] focus:outline-none"
                     />
                   </div>
 
@@ -607,8 +664,8 @@ export function ContactPage({
                         aria-describedby={
                           errors.projectType ? 'inquiry-project-type-error' : undefined
                         }
-                        className={`min-h-[44px] w-full rounded-xl border bg-[#0F1626] px-4 py-2.5 text-sm text-[#FFFFFF] transition-colors focus:border-[#3B82F6] focus:outline-none ${
-                          errors.projectType ? 'border-[#F97316]' : 'border-white/15'
+                        className={`min-h-[44px] w-full rounded-xl border bg-[#162036] px-4 py-2.5 text-sm text-[#FFFFFF] transition-colors focus:border-[var(--accent)] focus:outline-none ${
+                          errors.projectType ? 'border-[#F97316]' : 'border-[#FFFFFF]/15'
                         }`}
                       >
                         <option value="">{form.projectTypePlaceholder}</option>
@@ -622,7 +679,7 @@ export function ContactPage({
                         <p
                           id="inquiry-project-type-error"
                           role="alert"
-                          className="text-xs text-[#FB923C]"
+                          className="text-xs text-[#F97316]"
                         >
                           {errors.projectType}
                         </p>
@@ -645,7 +702,7 @@ export function ContactPage({
                         name="budgetRange"
                         value={formData.budgetRange}
                         onChange={(e) => handleFieldChange('budgetRange', e.target.value)}
-                        className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0F1626] px-4 py-2.5 text-sm text-[#FFFFFF] transition-colors focus:border-[#3B82F6] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-[#FFFFFF]/15 bg-[#162036] px-4 py-2.5 text-sm text-[#FFFFFF] transition-colors focus:border-[var(--accent)] focus:outline-none"
                       >
                         <option value="">{form.budgetPlaceholder}</option>
                         {form.budgetRanges.map((option) => (
@@ -680,15 +737,15 @@ export function ContactPage({
                       aria-describedby={
                         errors.description ? 'inquiry-description-error' : undefined
                       }
-                      className={`w-full rounded-xl border bg-[#0F1626] px-4 py-3 text-sm leading-relaxed text-[#FFFFFF] placeholder:text-[#94A3B8]/70 transition-colors focus:border-[#3B82F6] focus:outline-none ${
-                        errors.description ? 'border-[#F97316]' : 'border-white/15'
+                      className={`w-full rounded-xl border bg-[#162036] px-4 py-3 text-sm leading-relaxed text-[#FFFFFF] placeholder:text-[#94A3B8]/75 transition-colors focus:border-[var(--accent)] focus:outline-none ${
+                        errors.description ? 'border-[#F97316]' : 'border-[#FFFFFF]/15'
                       }`}
                     />
                     {errors.description && (
                       <p
                         id="inquiry-description-error"
                         role="alert"
-                        className="text-xs text-[#FB923C]"
+                        className="text-xs text-[#F97316]"
                       >
                         {errors.description}
                       </p>

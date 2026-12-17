@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AppWindow,
   ArrowDown,
@@ -101,13 +101,10 @@ const PILLAR_STYLES: Record<PageId, { icon: typeof Globe; accent: string }> = {
   contact: { icon: Compass, accent: '#3B82F6' },
 };
 
-const STANDARD_STYLES = [
-  { icon: Sparkles, accent: '#3B82F6' },
-  { icon: Zap, accent: '#F97316' },
-  { icon: Cpu, accent: '#8B5CF6' },
-  { icon: ShieldCheck, accent: '#10B981' },
-  { icon: Lock, accent: '#06B6D4' },
-];
+const STANDARD_ICONS = [Sparkles, Zap, Cpu, ShieldCheck, Lock];
+const STANDARD_COLORS = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981', '#06B6D4'];
+const STAGE_COLORS = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981', '#06B6D4', '#EC4899'];
+const WORK_COLORS = ['#3B82F6', '#F97316', '#10B981'];
 
 export function HomePage({
   content,
@@ -128,6 +125,75 @@ export function HomePage({
   const activeService = home.whatWeDo.items[activeServiceIdx];
   const ActiveServiceIcon = CAPABILITY_ICONS[activeService.icon];
   const activeStage = home.approachJourney[activeStageIdx];
+  const activeStageColor = STAGE_COLORS[activeStageIdx % STAGE_COLORS.length];
+
+  const heroPhrases = useMemo(
+    () =>
+      language === 'ar'
+        ? [
+            { text: home.heroHeadlineLine2, accent: '#3B82F6' },
+            { text: 'نصمم بدقة.', accent: '#F97316' },
+            { text: 'أنظمة تصمد.', accent: '#8B5CF6' },
+          ]
+        : [
+            { text: home.heroHeadlineLine2, accent: '#3B82F6' },
+            { text: 'Crafted for Speed.', accent: '#F97316' },
+            { text: 'Built to Endure.', accent: '#8B5CF6' },
+          ],
+    [home.heroHeadlineLine2, language]
+  );
+
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [typedCount, setTypedCount] = useState(home.heroHeadlineLine2.length);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    setPhraseIndex(0);
+    setTypedCount(heroPhrases[0].text.length);
+    setIsDeleting(false);
+  }, [heroPhrases]);
+
+  const activePhrase = heroPhrases[phraseIndex] ?? heroPhrases[0];
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--accent', activePhrase.accent);
+  }, [activePhrase.accent]);
+
+  useEffect(() => {
+    return () => {
+      document.documentElement.style.setProperty('--accent', '#3B82F6');
+    };
+  }, []);
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches) {
+      setPhraseIndex(0);
+      setTypedCount(heroPhrases[0].text.length);
+      setIsDeleting(false);
+      return;
+    }
+
+    const fullText = activePhrase.text;
+    let timer = 0;
+
+    if (!isDeleting && typedCount < fullText.length) {
+      timer = window.setTimeout(() => setTypedCount((c) => c + 1), 42);
+    } else if (!isDeleting && typedCount >= fullText.length) {
+      timer = window.setTimeout(() => setIsDeleting(true), 2100);
+    } else if (isDeleting && typedCount > 0) {
+      timer = window.setTimeout(() => setTypedCount((c) => c - 1), 22);
+    } else {
+      timer = window.setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((idx) => (idx + 1) % heroPhrases.length);
+      }, 180);
+    }
+
+    return () => window.clearTimeout(timer);
+  }, [activePhrase.text, heroPhrases.length, isDeleting, typedCount]);
+
+  const displayedPhrase = activePhrase.text.slice(0, typedCount);
 
   const handleScrollTo = (id: string) => {
     const target = document.getElementById(id);
@@ -205,14 +271,14 @@ export function HomePage({
 
   const openStandardView = (principleIdx: number) => {
     const principle = home.principles[principleIdx];
-    const meta = STANDARD_STYLES[principleIdx % STANDARD_STYLES.length];
+    const accentHex = STANDARD_COLORS[principleIdx % STANDARD_COLORS.length];
     onInspectIcon({
       id: `standard-${principle.index}`,
       kicker: `${home.principlesTitle} · ${principle.index}`,
       title: principle.title,
       subtitle: principle.businessImpact,
       description: principle.summary,
-      accentHex: meta.accent,
+      accentHex,
       highlightsLabel: language === 'ar' ? 'ممارسات التنفيذ الفعلية' : 'Concrete Execution Habits',
       highlights: [
         principle.summary,
@@ -227,46 +293,44 @@ export function HomePage({
 
   return (
     <div>
-      {/* 1. HERO — Pure Black Tallium Canvas + Orbital Sphere + Kinetic Headline + Boxless-Until-Hover Pillar Cards */}
-      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[var(--nv-border-subtle)] bg-[#000000]">
+      {/* 1. HERO — Obsidian Canvas + Borderless Orbital Sphere + Kinetic Headline + Multi-Color Pillar Cards */}
+      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[var(--nv-border-subtle)] bg-[#050810]">
         <div
           className="nv-glow-breath pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 68% 58% at 76% 36%, rgba(59,130,246,0.22) 0%, rgba(249,115,22,0.12) 45%, transparent 76%)',
+              'radial-gradient(ellipse 68% 58% at 76% 36%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, rgba(139, 92, 246, 0.12) 44%, rgba(249, 115, 22, 0.06) 66%, transparent 80%)',
           }}
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 pb-6 sm:px-6 sm:pt-32 sm:pb-10 lg:px-8 lg:pt-36">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
-            <div className="space-y-6 sm:space-y-7 lg:col-span-7">
-              <p className="font-mono-tech text-xs tracking-widest text-[#60A5FA]">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-20 pb-3 sm:px-6 sm:pt-24 sm:pb-4 lg:px-8 lg:pt-24 lg:pb-4">
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="space-y-4 sm:space-y-5 lg:col-span-7">
+              <p className="font-mono-tech text-xs tracking-widest text-[var(--accent)]">
                 {home.heroKicker}
               </p>
 
-              <h1 className="headline-balance text-[clamp(2.25rem,5.4vw,4.7rem)] font-semibold leading-[1.06] tracking-tight text-[#FFFFFF]">
+              <h1 className="headline-balance text-[clamp(2rem,3.6vw,3.4rem)] font-semibold leading-[1.08] tracking-tight text-[#FFFFFF]">
                 <span className="block">{home.heroHeadlineLine1}</span>
-                <span className="mt-2 inline-flex items-baseline gap-2.5">
-                  <span className="bg-gradient-to-r from-[#60A5FA] via-[#FFFFFF] to-[#FB923C] bg-clip-text text-transparent">
-                    {home.heroHeadlineLine2}
-                  </span>
+                <span className="mt-1.5 block min-h-[1.12em]">
+                  <span className="nv-headline-gradient">{displayedPhrase}</span>
                   <span
-                    className="nv-cursor-blink inline-block h-[0.78em] w-[3px] rounded-full bg-[#F97316]"
+                    className="nv-cursor-blink ms-1 inline-block h-[0.78em] w-[3px] align-baseline rounded-full bg-[var(--accent)]"
                     aria-hidden="true"
                   />
                 </span>
               </h1>
 
-              <p className="max-w-2xl text-sm leading-[1.7] text-[#CBD5E1] sm:text-lg lg:text-xl">
+              <p className="max-w-xl text-sm leading-[1.6] text-[#CBD5E1] sm:text-base lg:text-[17px]">
                 {home.heroDescription}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-4">
+              <div className="flex flex-wrap items-center gap-3 pt-0.5 sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('contact')}
-                  className="nv-btn-primary inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-full px-6 py-2.5 text-sm font-semibold sm:min-h-[48px] sm:px-7 sm:py-3 whitespace-nowrap shrink-0"
+                  className="nv-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
                 >
                   <span>{home.primaryCta}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -274,9 +338,9 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => handleScrollTo('scope-wizard')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] backdrop-blur-sm transition-all duration-200 hover:border-[#3B82F6] hover:bg-[#3B82F6]/15 sm:min-h-[48px] sm:px-7 sm:py-3 whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#FFFFFF]/[0.04] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] backdrop-blur-sm transition-all duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent)]/15 sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
                 >
-                  <Compass className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />
+                  <Compass className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   <span>{home.secondaryCta}</span>
                 </button>
               </div>
@@ -287,23 +351,23 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="mt-4 hidden items-center gap-3 lg:flex">
+          <div className="mt-3 hidden items-center gap-3 lg:flex">
             <button
               type="button"
               onClick={handleScrollDown}
               aria-label={home.selectedWorkHeading}
-              className="group inline-flex items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.22em] text-[#94A3B8] transition-colors hover:text-[#FFFFFF]"
+              className="group inline-flex items-center gap-2 font-mono-tech text-[11px] tracking-[0.22em] text-[#94A3B8] transition-colors hover:text-[#FFFFFF]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] transition-colors group-hover:border-[#3B82F6]">
-                <ArrowDown className="nv-scroll-line h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#FFFFFF]/15 bg-[#FFFFFF]/[0.03] transition-colors group-hover:border-[var(--accent)]">
+                <ArrowDown className="nv-scroll-line h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               </span>
               <span>SCROLL</span>
             </button>
           </div>
         </div>
 
-        {/* 4 Pillar Cards — Boxless at rest, Colored Glass Box + Icon Pops Out on Hover */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6 lg:px-8 lg:pb-10">
+        {/* 4 Pillar Cards — Boxless at rest, Distinct Multi-Color Glass Box + Icon Pops Out on Hover */}
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6 sm:pb-5 lg:px-8 lg:pb-6">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {home.heroPillars.map((pillar) => {
               const styleMeta = PILLAR_STYLES[pillar.id] ?? {
@@ -316,8 +380,8 @@ export function HomePage({
                   key={pillar.id}
                   type="button"
                   onClick={() => onNavigate(pillar.id)}
-                  style={{ ['--card-accent' as string]: styleMeta.accent }}
-                  className="nv-reveal-box-card group flex items-center justify-between gap-3 px-4 py-3.5 text-start sm:px-5 sm:py-4"
+                  style={{ '--card-accent': styleMeta.accent } as React.CSSProperties}
+                  className="nv-reveal-box-card group flex items-center justify-between gap-3 px-4 py-3 text-start sm:px-4 sm:py-3.5"
                 >
                   <div className="relative z-10 flex items-center gap-3.5">
                     <div className="nv-reveal-icon-box !h-10 !w-10 shrink-0">
@@ -356,12 +420,12 @@ export function HomePage({
       </section>
 
       {/* 2. BRAND INTRODUCTION */}
-      <section className="border-b border-[var(--nv-border-subtle)] bg-[#050810]">
+      <section className="border-b border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
               <div className="space-y-4 lg:col-span-7">
-                <p className="font-mono-tech text-xs tracking-wide text-[#60A5FA]">
+                <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
                   {home.introHeading}
                 </p>
                 <h2 className="headline-balance text-2xl font-semibold leading-[1.15] tracking-tight text-[#FFFFFF] sm:text-4xl lg:text-[2.75rem]">
@@ -381,7 +445,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => onNavigate('about')}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#60A5FA] transition-colors hover:text-[#FB923C]"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--accent)] transition-colors hover:text-[#FFFFFF]"
                   >
                     <span>{home.introLinkLabel}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -393,10 +457,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 2B. WAYS TO WORK TOGETHER — Plain-Language Engagement Tracks */}
+      {/* 2B. WAYS TO WORK TOGETHER — Boxless-at-rest Tracks + Pop-out Box & Domain Artwork on Hover */}
       <section
         id="engagement-tracks"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#000000]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#050810]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -411,11 +475,12 @@ export function HomePage({
             {home.engagementModels.items.map((model, idx) => {
               const trackBg = TRACK_BACKGROUNDS[model.index];
               const TrackIcon = TRACK_ICONS[model.index] ?? Globe;
+              const trackColor = model.accentHex;
               return (
-                <Reveal key={model.index} delayMs={idx * 40}>
+                <Reveal key={model.index} delayMs={idx * 60}>
                   <div
-                    style={{ ['--card-accent' as string]: model.accentHex }}
-                    className="nv-reveal-box-card group relative flex h-full flex-col justify-between border border-white/12 bg-[#050810] p-6 sm:p-8"
+                    style={{ '--card-accent': trackColor } as React.CSSProperties}
+                    className="nv-reveal-box-card group relative flex h-full flex-col justify-between p-6 sm:p-8"
                   >
                     {trackBg && (
                       <>
@@ -426,10 +491,10 @@ export function HomePage({
                           decoding="async"
                           referrerPolicy="no-referrer"
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover opacity-26 grayscale-[35%] transition-all duration-300 group-hover:scale-105 group-hover:opacity-72 group-hover:grayscale-0"
+                          className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover opacity-0 grayscale-[25%] transition-all duration-300 group-hover:scale-105 group-hover:opacity-65 group-hover:grayscale-0"
                         />
                         <div
-                          className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#030509]/95 via-[#050810]/78 to-[#050810]/42 transition-all duration-300 group-hover:via-[#050810]/64 group-hover:to-[#050810]/24"
+                          className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#050810]/95 via-[#090E1A]/75 to-[#090E1A]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                           aria-hidden="true"
                         />
                       </>
@@ -443,7 +508,7 @@ export function HomePage({
                           </div>
                           <span
                             className="font-mono-tech text-xs font-medium"
-                            style={{ color: model.accentHex }}
+                            style={{ color: trackColor }}
                           >
                             {model.index}
                           </span>
@@ -457,14 +522,14 @@ export function HomePage({
                         <h3 className="text-xl font-semibold text-[#FFFFFF] sm:text-2xl">
                           {model.title}
                         </h3>
-                        <p className="text-xs font-medium" style={{ color: model.accentHex }}>
+                        <p className="text-xs font-medium" style={{ color: trackColor }}>
                           {model.audience}
                         </p>
                       </div>
 
-                      <p className="text-sm leading-relaxed text-[#E2E8F0]">{model.summary}</p>
+                      <p className="text-sm leading-relaxed text-[#CBD5E1]">{model.summary}</p>
 
-                      <div className="space-y-2 border-t border-white/15 pt-4">
+                      <div className="space-y-2 border-t border-[#FFFFFF]/12 pt-4">
                         <p className="font-mono-tech text-[11px] text-[#94A3B8]">
                           {home.engagementModels.includesLabel}
                         </p>
@@ -476,7 +541,7 @@ export function HomePage({
                             >
                               <Check
                                 className="mt-0.5 h-4 w-4 shrink-0"
-                                style={{ color: model.accentHex }}
+                                style={{ color: trackColor }}
                                 aria-hidden="true"
                               />
                               <span>{inc}</span>
@@ -490,7 +555,7 @@ export function HomePage({
                       <button
                         type="button"
                         onClick={() => onStartFocusedProject(model.projectType, model.title)}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-[#050810]/65 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] backdrop-blur-sm transition-all hover:border-[#3B82F6] hover:bg-[#3B82F6] hover:text-[#FFFFFF]"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#050810]/65 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] backdrop-blur-sm transition-all group-hover:border-white/40 hover:!border-transparent hover:bg-[var(--card-accent)] hover:text-[#FFFFFF]"
                       >
                         <span>{model.ctaLabel}</span>
                         <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -507,7 +572,7 @@ export function HomePage({
       {/* 3. SELECTED WORK */}
       <section
         id="selected-work"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#0F1626]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -520,7 +585,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onNavigate('work')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all hover:border-[#3B82F6] hover:bg-[#3B82F6] hover:text-[#FFFFFF] whitespace-nowrap shrink-0 self-start md:self-auto"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFFFFF]/25 px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#FFFFFF] whitespace-nowrap shrink-0 self-start md:self-auto"
               >
                 <span>{home.selectedWorkCta}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -531,13 +596,17 @@ export function HomePage({
           <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 lg:grid-cols-12">
             {work.projects.map((project, idx) => {
               const isLead = idx === 0;
+              const workAccent = WORK_COLORS[idx % WORK_COLORS.length];
               return (
                 <Reveal
                   key={project.id}
-                  delayMs={idx * 35}
+                  delayMs={idx * 60}
                   className={isLead ? 'lg:col-span-12' : 'lg:col-span-6'}
                 >
-                  <div className="nv-rim-card h-full">
+                  <div
+                    style={{ '--card-accent': workAccent } as React.CSSProperties}
+                    className="nv-rim-card h-full"
+                  >
                     <article
                       className={`nv-rim-card-inner group flex h-full flex-col overflow-hidden ${
                         isLead ? 'lg:grid lg:grid-cols-12' : 'justify-between'
@@ -558,7 +627,7 @@ export function HomePage({
                       >
                         <div className="space-y-3 sm:space-y-4">
                           <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
-                            <span className="font-semibold text-[#60A5FA]">
+                            <span className="font-semibold" style={{ color: workAccent }}>
                               {project.statusLabel}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -572,14 +641,14 @@ export function HomePage({
                           </p>
                         </div>
 
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 sm:mt-8">
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#FFFFFF]/10 pt-5 sm:mt-8">
                           <span className="font-mono-tech text-xs text-[#94A3B8]">
                             {project.technologies.slice(0, 3).join(' · ')}
                           </span>
                           <button
                             type="button"
                             onClick={() => setInspectedProject(project)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:text-[#60A5FA] whitespace-nowrap shrink-0"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:text-[var(--card-accent,var(--accent))] whitespace-nowrap shrink-0"
                           >
                             <span>{home.inspectProjectLabel}</span>
                             <ArrowRight
@@ -598,10 +667,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 4. WHAT WE DO — Top-Edge Glow Tabs + Dedicated Detail Trigger */}
+      {/* 4. WHAT WE DO — Top-Edge Per-Service Glow Tabs + Dedicated Detail Trigger */}
       <section
         id="what-we-do"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#050810]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -612,34 +681,40 @@ export function HomePage({
             />
           </Reveal>
 
-          <div
-            className="mt-8 flex gap-2 overflow-x-auto pb-2 lg:hidden"
-            role="tablist"
-            aria-label={home.whatWeDo.kicker}
-          >
-            {home.whatWeDo.items.map((item, idx) => {
-              const isActive = idx === activeServiceIdx;
-              return (
-                <button
-                  key={item.index}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveServiceIdx(idx)}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'border-[#3B82F6] bg-[#3B82F6] text-[#FFFFFF] font-semibold'
-                      : 'border-white/15 text-[#CBD5E1]'
-                  }`}
-                >
-                  <span className="font-mono-tech">{item.index}</span>
-                  <span>{item.title}</span>
-                </button>
-              );
-            })}
-          </div>
+          <Reveal delayMs={60}>
+            <div
+              className="mt-8 flex gap-2 overflow-x-auto pb-2 lg:hidden"
+              role="tablist"
+              aria-label={home.whatWeDo.kicker}
+            >
+              {home.whatWeDo.items.map((item, idx) => {
+                const isActive = idx === activeServiceIdx;
+                return (
+                  <button
+                    key={item.index}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveServiceIdx(idx)}
+                    style={
+                      isActive
+                        ? { backgroundColor: item.accentHex, borderColor: item.accentHex }
+                        : undefined
+                    }
+                    className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'font-semibold text-[#FFFFFF]'
+                        : 'border-[#FFFFFF]/15 font-medium text-[#CBD5E1]'
+                    }`}
+                  >
+                    <span className="font-mono-tech">{item.index}</span>
+                    <span>{item.title}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-12">
+            <div className="mt-6 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-12">
             <div className="hidden lg:col-span-5 lg:flex lg:flex-col">
               {home.whatWeDo.items.map((item, idx) => {
                 const isActive = idx === activeServiceIdx;
@@ -649,7 +724,7 @@ export function HomePage({
                     type="button"
                     data-active={isActive}
                     onClick={() => setActiveServiceIdx(idx)}
-                    style={{ ['--tab-accent' as string]: item.accentHex }}
+                    style={{ '--card-accent': item.accentHex } as React.CSSProperties}
                     className={`nv-service-tab group flex w-full items-baseline gap-4 py-5 text-start ${
                       isActive ? 'opacity-100' : 'opacity-45 hover:opacity-95'
                     }`}
@@ -670,8 +745,8 @@ export function HomePage({
 
             <div className="lg:col-span-7">
               <div
+                style={{ '--card-accent': activeService.accentHex } as React.CSSProperties}
                 className="nv-rim-card h-full"
-                style={{ ['--card-accent' as string]: activeService.accentHex }}
               >
                 <div className="nv-rim-card-inner nv-icon-pop-card group flex h-full flex-col justify-between p-5 sm:p-8">
                   <div className="nv-icon-pop-bg" aria-hidden="true" />
@@ -686,10 +761,10 @@ export function HomePage({
                         <div
                           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3"
                           style={{
-                            borderColor: `${activeService.accentHex}70`,
-                            backgroundColor: `${activeService.accentHex}20`,
                             color: activeService.accentHex,
-                            boxShadow: `0 8px 24px -8px ${activeService.accentHex}80`,
+                            borderColor: `color-mix(in srgb, ${activeService.accentHex} 60%, transparent)`,
+                            backgroundColor: `color-mix(in srgb, ${activeService.accentHex} 16%, #050810)`,
+                            boxShadow: `0 8px 24px -8px color-mix(in srgb, ${activeService.accentHex} 58%, transparent)`,
                           }}
                         >
                           <ActiveServiceIcon className="h-5 w-5" aria-hidden="true" />
@@ -717,7 +792,7 @@ export function HomePage({
                       {activeService.summary}
                     </p>
 
-                    <div className="grid grid-cols-1 gap-5 border-t border-white/10 pt-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 border-t border-[#FFFFFF]/10 pt-5 sm:grid-cols-2">
                       <div className="space-y-2.5">
                         <p className="font-mono-tech text-xs text-[#94A3B8]">
                           {home.whatWeDo.deliverablesLabel}
@@ -750,11 +825,11 @@ export function HomePage({
                     </div>
                   </div>
 
-                  <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                  <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#FFFFFF]/10 pt-5">
                     <button
                       type="button"
                       onClick={() => onNavigate('software')}
-                      className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#FFFFFF] transition-colors hover:text-[#60A5FA]"
+                      className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#FFFFFF] transition-colors hover:text-[var(--card-accent,var(--accent))]"
                     >
                       <span>{home.whatWeDo.exploreServiceLabel}</span>
                       <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -762,7 +837,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={openServiceView}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/35 px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all hover:border-[#3B82F6] hover:bg-[#3B82F6] hover:text-[#FFFFFF]"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#FFFFFF]/30 px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all hover:border-[var(--card-accent,var(--accent))] hover:bg-[var(--card-accent,var(--accent))] hover:text-[#FFFFFF]"
                     >
                       {language === 'ar' ? 'عرض تفاصيل التخصص' : 'Open Blueprint'}
                     </button>
@@ -771,18 +846,19 @@ export function HomePage({
               </div>
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 5. TECH EXPERTISE — Dedicated View for Every Technology Icon */}
       <section
         id="tech-expertise"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#000000]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#050810]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
             <div className="mx-auto mb-10 max-w-3xl space-y-4 text-center sm:mb-12">
-              <p className="font-mono-tech text-xs tracking-wide text-[#60A5FA]">
+              <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
                 {home.techExpertise.kicker}
               </p>
               <h2 className="headline-balance text-2xl font-semibold tracking-tight text-[#FFFFFF] sm:text-3xl lg:text-[2.35rem] lg:leading-[1.15]">
@@ -798,10 +874,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 6. INDUSTRIES / DOMAIN FOCUS — Bespoke Sector Background Artwork + Hidden-Box Icon Pop-Out + Dedicated Sector View */}
+      {/* 6. INDUSTRIES / DOMAIN FOCUS — Bespoke Sector Background Artwork + Distinct Color Icon Pop-Out */}
       <section
         id="industries"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#050810]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -822,12 +898,13 @@ export function HomePage({
               const Icon = CAPABILITY_ICONS[industry.icon];
               const colSpan = idx < 3 ? 'md:col-span-2' : 'md:col-span-3';
               const bgImg = DOMAIN_BACKGROUNDS[industry.index];
+              const sectorAccent = industry.accentHex;
               return (
                 <Reveal key={industry.index} delayMs={idx * 30} className={colSpan}>
                   <button
                     type="button"
                     onClick={() => openIndustryView(industry)}
-                    style={{ ['--card-accent' as string]: industry.accentHex }}
+                    style={{ '--card-accent': sectorAccent } as React.CSSProperties}
                     className="nv-expertise-card group block h-full w-full text-start"
                   >
                     <div className="nv-expertise-card-wrap flex h-full flex-col justify-between p-6 sm:p-8">
@@ -841,10 +918,10 @@ export function HomePage({
                             decoding="async"
                             referrerPolicy="no-referrer"
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-32 grayscale-[35%] transition-all duration-300 group-hover:scale-105 group-hover:opacity-78 group-hover:grayscale-0"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-32 grayscale-[28%] transition-all duration-300 group-hover:scale-105 group-hover:opacity-78 group-hover:grayscale-0"
                           />
                           <div
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030509]/95 via-[#050810]/72 to-[#050810]/32 transition-all duration-300 group-hover:via-[#050810]/58 group-hover:to-[#050810]/18"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050810]/95 via-[#090E1A]/72 to-[#090E1A]/32 transition-all duration-300 group-hover:via-[#090E1A]/58 group-hover:to-[#090E1A]/18"
                             aria-hidden="true"
                           />
                         </>
@@ -862,16 +939,16 @@ export function HomePage({
                           cx="90"
                           cy="90"
                           r="68"
-                          stroke={industry.accentHex}
-                          strokeOpacity="0.28"
+                          stroke={sectorAccent}
+                          strokeOpacity="0.32"
                           strokeWidth="1"
                         />
                         <circle
                           cx="90"
                           cy="90"
                           r="42"
-                          stroke={industry.accentHex}
-                          strokeOpacity="0.45"
+                          stroke={sectorAccent}
+                          strokeOpacity="0.55"
                           strokeWidth="1"
                           strokeDasharray="4 4"
                         />
@@ -881,13 +958,13 @@ export function HomePage({
                         <div className="flex items-center justify-between gap-4">
                           <span
                             className="font-mono-tech text-xs"
-                            style={{ color: industry.accentHex }}
+                            style={{ color: sectorAccent }}
                           >
                             {industry.index}
                           </span>
                           <span
                             className="h-1.5 w-1.5 rounded-full"
-                            style={{ backgroundColor: industry.accentHex }}
+                            style={{ backgroundColor: sectorAccent }}
                             aria-hidden="true"
                           />
                         </div>
@@ -906,13 +983,13 @@ export function HomePage({
                         </p>
                       </div>
 
-                      <div className="relative z-10 mt-6 space-y-3 border-t border-white/12 pt-5 sm:mt-8">
+                      <div className="relative z-10 mt-6 space-y-3 border-t border-[#FFFFFF]/12 pt-5 sm:mt-8">
                         <p className="text-xs leading-relaxed text-[#CBD5E1]">
                           {industry.focusOutcome}
                         </p>
                         <span
                           className="inline-flex items-center gap-2 text-xs font-semibold transition-colors"
-                          style={{ color: industry.accentHex }}
+                          style={{ color: sectorAccent }}
                         >
                           <span>{industry.ctaLabel}</span>
                           <ArrowRight
@@ -933,7 +1010,7 @@ export function HomePage({
       {/* 6B. 1-MINUTE INTERACTIVE SCOPE WIZARD FOR NON-TECHNICAL CLIENTS */}
       <section
         id="scope-wizard"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#000000]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#050810]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -954,10 +1031,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 7. HOW WE DELIVER — Interactive 6 Stages + Zero-Box-At-Rest Five Engineering Standards */}
+      {/* 7. HOW WE DELIVER — Interactive 6 Stages + Zero-Box-At-Rest Multi-Color Engineering Standards */}
       <section
         id="our-approach"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#0F1626]"
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <Reveal>
@@ -971,103 +1048,112 @@ export function HomePage({
           <div className="mt-10 grid grid-cols-2 gap-2.5 sm:mt-12 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
             {home.approachJourney.map((stage, idx) => {
               const isSelected = idx === activeStageIdx;
+              const stageAccent = STAGE_COLORS[idx % STAGE_COLORS.length];
               return (
-                <button
-                  key={stage.index}
-                  type="button"
-                  data-active={isSelected}
-                  onClick={() => setActiveStageIdx(idx)}
-                  aria-pressed={isSelected}
-                  style={{ ['--card-accent' as string]: '#3B82F6' }}
-                  className="nv-reveal-box-card flex min-h-[78px] flex-col items-start justify-center gap-1.5 p-4 text-start"
-                >
-                  <span
-                    className={`relative z-10 font-mono-tech text-xs transition-colors ${
-                      isSelected ? 'text-[#60A5FA]' : 'text-[#94A3B8]'
-                    }`}
+                <Reveal key={stage.index} delayMs={idx * 60}>
+                  <button
+                    type="button"
+                    data-active={isSelected}
+                    onClick={() => setActiveStageIdx(idx)}
+                    aria-pressed={isSelected}
+                    style={{ '--card-accent': stageAccent } as React.CSSProperties}
+                    className="nv-reveal-box-card flex min-h-[78px] w-full flex-col items-start justify-center gap-1.5 p-4 text-start"
                   >
-                    {stage.index}
-                  </span>
-                  <span className="relative z-10 text-sm font-semibold text-[#FFFFFF]">
-                    {stage.title}
-                  </span>
-                </button>
+                    <span
+                      className="relative z-10 font-mono-tech text-xs transition-colors"
+                      style={{ color: isSelected ? stageAccent : '#94A3B8' }}
+                    >
+                      {stage.index}
+                    </span>
+                    <span className="relative z-10 text-sm font-semibold text-[#FFFFFF]">
+                      {stage.title}
+                    </span>
+                  </button>
+                </Reveal>
               );
             })}
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-6 rounded-[20px] border border-[var(--nv-border-accent)] bg-[#050810] p-5 sm:p-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl space-y-2">
-              <span className="font-mono-tech text-xs text-[#60A5FA]">
-                {activeStage.index} · {activeStage.title}
-              </span>
-              <p className="text-sm leading-relaxed text-[#FFFFFF] sm:text-base">
-                {activeStage.summary}
-              </p>
+          <Reveal delayMs={60}>
+            <div
+              className="mt-4 flex flex-col justify-between gap-6 rounded-[20px] border bg-[#090E1A] p-5 sm:p-8 lg:flex-row lg:items-center"
+              style={{ borderColor: `color-mix(in srgb, ${activeStageColor} 45%, transparent)` }}
+            >
+              <div className="max-w-2xl space-y-2">
+                <span className="font-mono-tech text-xs" style={{ color: activeStageColor }}>
+                  {activeStage.index} · {activeStage.title}
+                </span>
+                <p className="text-sm leading-relaxed text-[#FFFFFF] sm:text-base">
+                  {activeStage.summary}
+                </p>
+              </div>
+              <div className="border-t border-[#FFFFFF]/10 pt-4 lg:border-t-0 lg:border-s lg:ps-8 lg:pt-0">
+                <p className="font-mono-tech text-xs text-[#94A3B8]">
+                  {home.clientReceivesLabel}
+                </p>
+                <p className="mt-1.5 text-sm font-semibold" style={{ color: activeStageColor }}>
+                  {activeStage.clientReceives}
+                </p>
+              </div>
             </div>
-            <div className="border-t border-white/10 pt-4 lg:border-t-0 lg:border-s lg:ps-8 lg:pt-0">
-              <p className="font-mono-tech text-xs text-[#94A3B8]">
-                {home.clientReceivesLabel}
-              </p>
-              <p className="mt-1.5 text-sm font-semibold text-[#FB923C]">
-                {activeStage.clientReceives}
-              </p>
-            </div>
-          </div>
+          </Reveal>
 
-          {/* 5 Engineering Standards ("أداء يحترم الوقت" etc.) — COMPLETELY BOXLESS AT REST; Colored Box + Dedicated View on Click */}
+          {/* 5 Engineering Standards — COMPLETELY BOXLESS AT REST; Distinct Multi-Color Box & Icon Pop-Out on Hover */}
           <div className="mt-16 sm:mt-20">
-            <h3 className="mb-8 font-mono-tech text-xs tracking-wide text-[#60A5FA]">
-              {home.principlesTitle}
-            </h3>
+            <Reveal>
+              <h3 className="mb-8 font-mono-tech text-xs tracking-wide text-[var(--accent)]">
+                {home.principlesTitle}
+              </h3>
+            </Reveal>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {home.principles.map((principle, idx) => {
-                const meta = STANDARD_STYLES[idx % STANDARD_STYLES.length];
-                const StandardIcon = meta.icon;
+                const StandardIcon = STANDARD_ICONS[idx % STANDARD_ICONS.length];
+                const standardColor = STANDARD_COLORS[idx % STANDARD_COLORS.length];
                 const isActive = activeStandardIdx === idx;
                 return (
-                  <button
-                    key={principle.index}
-                    type="button"
-                    data-active={isActive}
-                    onClick={() => openStandardView(idx)}
-                    onMouseEnter={() => setActiveStandardIdx(idx)}
-                    onMouseLeave={() => setActiveStandardIdx(null)}
-                    style={{ ['--card-accent' as string]: meta.accent }}
-                    className="nv-reveal-box-card group flex flex-col justify-between p-5 text-start sm:p-6"
-                  >
-                    <div className="relative z-10 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="nv-reveal-icon-box">
-                          <StandardIcon className="h-5 w-5" aria-hidden="true" />
+                  <Reveal key={principle.index} delayMs={idx * 60}>
+                    <button
+                      type="button"
+                      data-active={isActive}
+                      onClick={() => openStandardView(idx)}
+                      onMouseEnter={() => setActiveStandardIdx(idx)}
+                      onMouseLeave={() => setActiveStandardIdx(null)}
+                      style={{ '--card-accent': standardColor } as React.CSSProperties}
+                      className="nv-reveal-box-card group flex h-full w-full flex-col justify-between p-5 text-start sm:p-6"
+                    >
+                      <div className="relative z-10 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="nv-reveal-icon-box">
+                            <StandardIcon className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                          <span
+                            className="font-mono-tech text-xs transition-transform duration-200 group-hover:scale-110"
+                            style={{ color: standardColor }}
+                          >
+                            {principle.index}
+                          </span>
                         </div>
-                        <span
-                          className="font-mono-tech text-xs transition-transform duration-200 group-hover:scale-110"
-                          style={{ color: meta.accent }}
-                        >
-                          {principle.index}
-                        </span>
+
+                        <h4 className="text-base font-semibold text-[#FFFFFF] transition-colors">
+                          {principle.title}
+                        </h4>
+                        <p className="text-xs leading-relaxed text-[#94A3B8] transition-colors group-hover:text-[#CBD5E1]">
+                          {principle.summary}
+                        </p>
                       </div>
 
-                      <h4 className="text-base font-semibold text-[#FFFFFF] transition-colors">
-                        {principle.title}
-                      </h4>
-                      <p className="text-xs leading-relaxed text-[#94A3B8] transition-colors group-hover:text-[#CBD5E1]">
-                        {principle.summary}
-                      </p>
-                    </div>
-
-                    <div className="relative z-10 mt-6 flex items-center justify-between gap-2 border-t border-white/10 pt-3 transition-colors group-hover:border-white/20">
-                      <p className="text-xs font-medium text-[#CBD5E1] transition-colors group-hover:text-[#FFFFFF]">
-                        {principle.businessImpact}
-                      </p>
-                      <ArrowRight
-                        className="h-3.5 w-3.5 shrink-0 opacity-50 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                        style={{ color: meta.accent }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </button>
+                      <div className="relative z-10 mt-6 flex items-center justify-between gap-2 border-t border-[#FFFFFF]/10 pt-3 transition-colors group-hover:border-[#FFFFFF]/20">
+                        <p className="text-xs font-medium text-[#CBD5E1] transition-colors group-hover:text-[#FFFFFF]">
+                          {principle.businessImpact}
+                        </p>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0 opacity-50 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                          style={{ color: standardColor }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </button>
+                  </Reveal>
                 );
               })}
             </div>
@@ -1076,16 +1162,16 @@ export function HomePage({
       </section>
 
       {/* 8. NERAVEM SECURITY & NERI AI — Hidden-Until-Hover Architectural Boxes with Domain Backgrounds */}
-      <section className="border-b border-[var(--nv-border-subtle)] bg-[#050810]">
+      <section className="border-b border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-          <Reveal>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-              {/* NERAVEM Security Card (Coming Soon) — New Cyber Defense Background */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+            <Reveal delayMs={0}>
+              {/* NERAVEM Security Card (Coming Soon) */}
               <div
                 data-active={activeDivisionCard === 'security'}
                 onMouseEnter={() => setActiveDivisionCard('security')}
                 onMouseLeave={() => setActiveDivisionCard(null)}
-                style={{ ['--card-accent' as string]: '#10B981' }}
+                style={{ '--card-accent': '#10B981' } as React.CSSProperties}
                 className="nv-reveal-box-card group flex min-h-[420px] flex-col justify-between p-6 sm:p-8"
               >
                 <img
@@ -1094,10 +1180,10 @@ export function HomePage({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-22 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030509] via-[#050810]/82 to-[#050810]/55"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050810] via-[#090E1A]/82 to-[#090E1A]/55"
                   aria-hidden="true"
                 />
 
@@ -1123,11 +1209,11 @@ export function HomePage({
                   </p>
                 </div>
 
-                <div className="relative z-10 mt-8 border-t border-white/12 pt-5">
+                <div className="relative z-10 mt-8 border-t border-[#FFFFFF]/12 pt-5">
                   <button
                     type="button"
                     onClick={() => onNavigate('security')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 px-6 py-2 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[#10B981] hover:bg-[#10B981] hover:text-[#000000]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFFFFF]/30 px-6 py-2 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[#10B981] hover:bg-[#10B981] hover:text-[#FFFFFF]"
                   >
                     <span>{home.securityDivision.cta}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -1135,12 +1221,14 @@ export function HomePage({
                 </div>
               </div>
 
-              {/* NERI AI Card (Under Development) — Preserving Approved NERI Core Visual */}
+            </Reveal>
+            <Reveal delayMs={60}>
+              {/* NERI AI Card (Under Development) */}
               <div
                 data-active={activeDivisionCard === 'neri'}
                 onMouseEnter={() => setActiveDivisionCard('neri')}
                 onMouseLeave={() => setActiveDivisionCard(null)}
-                style={{ ['--card-accent' as string]: '#8B5CF6' }}
+                style={{ '--card-accent': '#8B5CF6' } as React.CSSProperties}
                 className="nv-reveal-box-card group flex min-h-[420px] flex-col justify-between p-6 sm:p-8"
               >
                 <img
@@ -1149,10 +1237,10 @@ export function HomePage({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-22 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030509] via-[#050810]/82 to-[#050810]/55"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050810] via-[#090E1A]/82 to-[#090E1A]/55"
                   aria-hidden="true"
                 />
 
@@ -1174,7 +1262,7 @@ export function HomePage({
                     <h2 className="text-2xl font-semibold tracking-tight text-[#FFFFFF] sm:text-3xl">
                       {home.neriDivision.title}
                     </h2>
-                    <p className="mt-1 text-base font-medium text-[#60A5FA]">
+                    <p className="mt-1 text-base font-medium text-[#8B5CF6]">
                       {home.neriDivision.positioning}
                     </p>
                   </div>
@@ -1193,10 +1281,10 @@ export function HomePage({
                             type="button"
                             onClick={() => setActiveNeriIndex(idx)}
                             aria-pressed={active}
-                            className={`min-h-[34px] rounded-full border px-3 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                            className={`min-h-[34px] rounded-full border px-3 py-1 text-[11px] transition-colors whitespace-nowrap shrink-0 ${
                               active
-                                ? 'border-[#8B5CF6] bg-[#8B5CF6] text-[#FFFFFF] font-semibold'
-                                : 'border-white/15 bg-black/50 text-[#CBD5E1] hover:text-[#FFFFFF]'
+                                ? 'border-[#8B5CF6] bg-[#8B5CF6] font-semibold text-[#FFFFFF]'
+                                : 'border-[#FFFFFF]/15 bg-[#050810]/60 font-medium text-[#CBD5E1] hover:text-[#FFFFFF]'
                             }`}
                           >
                             {pillar.title}
@@ -1210,26 +1298,26 @@ export function HomePage({
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-6 border-t border-white/12 pt-5">
+                <div className="relative z-10 mt-6 border-t border-[#FFFFFF]/12 pt-5">
                   <button
                     type="button"
                     onClick={() => onNavigate('neri')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 px-6 py-2 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[#8B5CF6] hover:bg-[#8B5CF6] hover:text-[#FFFFFF]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFFFFF]/30 px-6 py-2 text-sm font-medium text-[#FFFFFF] transition-all hover:border-[#8B5CF6] hover:bg-[#8B5CF6] hover:text-[#FFFFFF]"
                   >
                     <span>{home.neriDivision.cta}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </button>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* 8B. FREQUENTLY ASKED QUESTIONS FOR NON-TECHNICAL CLIENTS */}
       <section
         id="faq"
-        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]"
+        className="scroll-mt-24 border-b border-[var(--nv-border-subtle)] bg-[#0F1626]"
       >
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <Reveal>
@@ -1242,32 +1330,34 @@ export function HomePage({
           </Reveal>
 
           <div className="mt-10 divide-y divide-[var(--nv-border-subtle)] border-y border-[var(--nv-border-subtle)] sm:mt-12">
-            {home.faq.items.map((item) => {
+            {home.faq.items.map((item, idx) => {
               const isOpen = openFaqId === item.id;
               return (
-                <div key={item.id} className="py-2">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                    className="flex min-h-[56px] w-full items-center justify-between gap-4 py-3 text-start transition-colors hover:text-[#60A5FA]"
-                  >
-                    <span className="text-base font-semibold text-[#FFFFFF] sm:text-lg">
-                      {item.question}
-                    </span>
-                    <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-[#3B82F6] transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <p className="pb-5 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                      {item.answer}
-                    </p>
-                  )}
-                </div>
+                <Reveal key={item.id} delayMs={idx * 60}>
+                  <div className="py-2">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      className="flex min-h-[56px] w-full items-center justify-between gap-4 py-3 text-start transition-colors hover:text-[var(--accent)]"
+                    >
+                      <span className="text-base font-semibold text-[#FFFFFF] sm:text-lg">
+                        {item.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-5 w-5 shrink-0 text-[var(--accent)] transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="pb-5 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+                        {item.answer}
+                      </p>
+                    )}
+                  </div>
+                </Reveal>
               );
             })}
           </div>
@@ -1275,12 +1365,12 @@ export function HomePage({
       </section>
 
       {/* 9. CLOSING PROJECT INQUIRY CTA */}
-      <section className="relative overflow-hidden bg-[#000000]">
+      <section className="relative overflow-hidden bg-[#050810]">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <Reveal>
             <div className="flex flex-col items-start justify-between gap-8 border-t border-[var(--nv-border-accent)] pt-12 lg:flex-row lg:items-end">
               <div className="max-w-2xl space-y-4">
-                <p className="font-mono-tech text-xs text-[#60A5FA]">
+                <p className="font-mono-tech text-xs text-[var(--accent)]">
                   {home.closingCtaKicker}
                 </p>
                 <h2 className="headline-balance text-2xl font-semibold tracking-tight text-[#FFFFFF] sm:text-4xl lg:text-5xl">

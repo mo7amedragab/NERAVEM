@@ -1,15 +1,16 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { DedicatedIconDetail, Language, PageId } from './types';
-import { CONTENT } from './i18n/content';
-import { subscribeToAuth } from './lib/firebase';
+import { loadSiteContent, SiteContent } from './i18n/content';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
-import { AuthPortalModal } from './components/ui/AuthPortalModal';
 import { CursorAmbientGlow } from './components/ui/CursorAmbientGlow';
 import { IconDetailModal } from './components/ui/IconDetailModal';
 import { HomePage } from './pages/HomePage';
 
+const AuthPortalModal = lazy(() =>
+  import('./components/ui/AuthPortalModal').then((m) => ({ default: m.AuthPortalModal }))
+);
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
@@ -61,12 +62,14 @@ function getInitialLanguage(): Language {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [content, setContent] = useState<SiteContent | null>(null);
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
     parseHashToPage(window.location.hash)
   );
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMounted, setAuthModalMounted] = useState(false);
   const [activeIconDetail, setActiveIconDetail] = useState<DedicatedIconDetail | null>(null);
   const [prefillContact, setPrefillContact] = useState<{
     projectType?: string;
@@ -74,15 +77,38 @@ export default function App() {
     summary?: string;
   }>({});
 
-  const content = CONTENT[language];
+  const authUnsubscribeRef = useRef<(() => void) | null>(null);
+  const authSubscribedRef = useRef(false);
+
+  const ensureAuthSubscription = useCallback(() => {
+    if (authSubscribedRef.current) return;
+    authSubscribedRef.current = true;
+    void import('./lib/firebase').then(({ subscribeToAuth }) => {
+      authUnsubscribeRef.current = subscribeToAuth((nextUser) => {
+        setUser(nextUser);
+        setAuthReady(true);
+      });
+    });
+  }, []);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAuth((nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-    });
-    return unsubscribe;
+    return () => {
+      authUnsubscribeRef.current?.();
+      authUnsubscribeRef.current = null;
+    };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadSiteContent(language).then((loaded) => {
+      if (!cancelled) {
+        setContent(loaded);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -104,6 +130,7 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
+    if (!content) return;
     const meta = content.seo[currentPage];
     document.title = meta.title;
 
@@ -120,6 +147,12 @@ export default function App() {
     updateMeta('meta[name="twitter:title"]', meta.title);
     updateMeta('meta[name="twitter:description"]', meta.description);
   }, [content, currentPage]);
+
+  const handleOpenAuth = useCallback(() => {
+    setAuthModalMounted(true);
+    setAuthModalOpen(true);
+    ensureAuthSubscription();
+  }, [ensureAuthSubscription]);
 
   const handleNavigate = useCallback((page: PageId, sectionId?: string) => {
     setCurrentPage(page);
@@ -153,13 +186,19 @@ export default function App() {
     handleNavigate('contact');
   };
 
+  if (!content) {
+    return (
+      <div className="min-h-screen bg-[#050810] text-[#FFFFFF]" aria-busy="true" />
+    );
+  }
+
   return (
     <div className="relative flex min-h-screen flex-col bg-[#050810] text-[#FFFFFF]">
       <CursorAmbientGlow />
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#3B82F6] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#FFFFFF]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#FFFFFF]"
       >
         {content.nav.skipToContent}
       </a>
@@ -171,7 +210,7 @@ export default function App() {
         user={user}
         onNavigate={handleNavigate}
         onSetLanguage={setLanguage}
-        onOpenAuth={() => setAuthModalOpen(true)}
+        onOpenAuth={handleOpenAuth}
       />
 
       <main
@@ -224,7 +263,12 @@ export default function App() {
                 prefillProjectType={prefillContact.projectType}
                 prefillDomainFocus={prefillContact.domainFocus}
                 prefillSummary={prefillContact.summary}
-                onOpenAuth={() => setAuthModalOpen(true)}
+                onOpenAuth={handleOpenAuth}
+                onUserAuthenticated={(signedInUser) => {
+                  setUser(signedInUser);
+                  setAuthReady(true);
+                  ensureAuthSubscription();
+                }}
               />
             )}
           </div>
@@ -238,14 +282,18 @@ export default function App() {
         onSetLanguage={setLanguage}
       />
 
-      <AuthPortalModal
-        isOpen={authModalOpen}
-        language={language}
-        user={user}
-        authReady={authReady}
-        onClose={() => setAuthModalOpen(false)}
-        onNewInquiry={() => handleNavigate('contact')}
-      />
+      {authModalMounted && (
+        <Suspense fallback={null}>
+          <AuthPortalModal
+            isOpen={authModalOpen}
+            language={language}
+            user={user}
+            authReady={authReady}
+            onClose={() => setAuthModalOpen(false)}
+            onNewInquiry={() => handleNavigate('contact')}
+          />
+        </Suspense>
+      )}
 
       <IconDetailModal
         detail={activeIconDetail}

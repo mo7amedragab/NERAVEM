@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import {
   Archive,
   CheckCircle2,
@@ -12,13 +12,14 @@ import {
   X,
 } from 'lucide-react';
 import { Language, ProjectInquiryRecord } from '../../types';
-import {
-  fetchMyInquiries,
-  isAdminUser,
-  signInWithGooglePopup,
-  signOutAccount,
-  updateInquiryStatus,
-} from '../../lib/firebase';
+
+const ADMIN_EMAIL = 'mohamedragabjh@gmail.com';
+
+function checkIsAdmin(user: User | null): boolean {
+  return Boolean(
+    user && user.emailVerified && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+  );
+}
 
 interface AuthPortalModalProps {
   isOpen: boolean;
@@ -93,7 +94,7 @@ export function AuthPortalModal({
   onNewInquiry,
 }: AuthPortalModalProps) {
   const t = PORTAL_COPY[language];
-  const isAdmin = isAdminUser(user);
+  const isAdmin = checkIsAdmin(user);
 
   const [inquiries, setInquiries] = useState<ProjectInquiryRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -104,6 +105,7 @@ export function AuthPortalModal({
     setLoading(true);
     setActionError(null);
     try {
+      const { fetchMyInquiries, isAdminUser } = await import('../../lib/firebase');
       const list = await fetchMyInquiries(currentUser, isAdminUser(currentUser));
       setInquiries(list);
     } catch {
@@ -136,6 +138,7 @@ export function AuthPortalModal({
     setAuthBusy(true);
     setActionError(null);
     try {
+      const { signInWithGooglePopup } = await import('../../lib/firebase');
       await signInWithGooglePopup();
     } catch {
       setActionError(t.errorAuth);
@@ -144,9 +147,15 @@ export function AuthPortalModal({
     }
   };
 
+  const handleSignOut = async () => {
+    const { signOutAccount } = await import('../../lib/firebase');
+    await signOutAccount();
+  };
+
   const handleStatusUpdate = async (id: string, status: 'submitted' | 'in_review' | 'archived') => {
     if (!user) return;
     try {
+      const { updateInquiryStatus } = await import('../../lib/firebase');
       await updateInquiryStatus(id, status);
       await loadRecords(user);
     } catch {
@@ -164,10 +173,10 @@ export function AuthPortalModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="nv-page-enter relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-white/15 bg-[#050810] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.9)] sm:p-8">
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="nv-page-enter relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#FFFFFF]/15 bg-[#090E1A] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.9)] sm:p-8">
+        <div className="flex items-start justify-between gap-4 border-b border-[#FFFFFF]/10 pb-5">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 font-mono-tech text-xs text-[#60A5FA]">
+            <div className="flex items-center gap-2 font-mono-tech text-xs text-[var(--accent)]">
               <Database className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.kicker}</span>
             </div>
@@ -180,7 +189,7 @@ export function AuthPortalModal({
             type="button"
             onClick={onClose}
             aria-label={t.closeAria}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#CBD5E1] transition-colors hover:border-[#3B82F6] hover:text-[#FFFFFF]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF]/15 text-[#CBD5E1] transition-colors hover:border-[var(--accent)] hover:text-[#FFFFFF]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -191,7 +200,7 @@ export function AuthPortalModal({
             <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">{t.guestLead}</p>
 
             {actionError && (
-              <p className="rounded-xl border border-[#F97316]/40 bg-[#F97316]/10 px-4 py-3 text-xs text-[#FB923C]">
+              <p className="rounded-xl border border-[#F97316]/45 bg-[#F97316]/12 px-4 py-3 text-xs text-[#F97316]">
                 {actionError}
               </p>
             )}
@@ -209,17 +218,17 @@ export function AuthPortalModal({
         ) : (
           <div className="mt-6 space-y-6">
             {/* User Account Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-[#090E1A] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-[#FFFFFF]/10 bg-[#0F1626] p-4">
               <div className="flex items-center gap-3.5">
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'Account avatar'}
                     referrerPolicy="no-referrer"
-                    className="h-11 w-11 rounded-full border border-[#3B82F6]/50 object-cover"
+                    className="h-11 w-11 rounded-full border border-[#10B981]/55 object-cover"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#3B82F6]/50 bg-[#3B82F6]/15 font-semibold text-[#60A5FA]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#10B981]/55 bg-[#10B981]/15 font-semibold text-[#10B981]">
                     {(user.displayName || user.email || 'N')[0].toUpperCase()}
                   </div>
                 )}
@@ -240,8 +249,8 @@ export function AuthPortalModal({
 
               <button
                 type="button"
-                onClick={() => void signOutAccount()}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/20 px-4 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#FFFFFF] hover:text-[#FFFFFF]"
+                onClick={() => void handleSignOut()}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#FFFFFF]/20 px-4 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#FFFFFF] hover:text-[#FFFFFF]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.signOut}</span>
@@ -249,7 +258,7 @@ export function AuthPortalModal({
             </div>
 
             {actionError && (
-              <p className="rounded-xl border border-[#F97316]/40 bg-[#F97316]/10 px-4 py-3 text-xs text-[#FB923C]">
+              <p className="rounded-xl border border-[#F97316]/45 bg-[#F97316]/12 px-4 py-3 text-xs text-[#F97316]">
                 {actionError}
               </p>
             )}
@@ -265,7 +274,7 @@ export function AuthPortalModal({
                   onClick={() => void loadRecords(user)}
                   disabled={loading}
                   aria-label="Refresh"
-                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-white/15 text-[#CBD5E1] hover:border-[#3B82F6] hover:text-[#FFFFFF]"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-[#CBD5E1] hover:border-[var(--accent)] hover:text-[#FFFFFF]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                 </button>
@@ -286,7 +295,7 @@ export function AuthPortalModal({
             {loading ? (
               <p className="py-6 text-center text-sm text-[#94A3B8]">{t.loading}</p>
             ) : inquiries.length === 0 ? (
-              <div className="rounded-[18px] border border-white/10 bg-[#090E1A] p-6 text-center text-sm text-[#94A3B8]">
+              <div className="rounded-[18px] border border-[#FFFFFF]/10 bg-[#0F1626] p-6 text-center text-sm text-[#94A3B8]">
                 {t.empty}
               </div>
             ) : (
@@ -294,7 +303,7 @@ export function AuthPortalModal({
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className="rounded-[18px] border border-white/10 bg-[#090E1A] p-5 space-y-3"
+                    className="space-y-3 rounded-[18px] border border-[#FFFFFF]/10 bg-[#0F1626] p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -309,11 +318,9 @@ export function AuthPortalModal({
                       </div>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-mono-tech text-[11px] font-medium ${
-                          inq.status === 'in_review'
-                            ? 'bg-[#3B82F6]/20 text-[#60A5FA]'
-                            : inq.status === 'archived'
-                              ? 'bg-white/10 text-[#94A3B8]'
-                              : 'bg-[#10B981]/20 text-[#10B981]'
+                          inq.status === 'archived'
+                            ? 'bg-[#FFFFFF]/10 text-[#94A3B8]'
+                            : 'bg-[#10B981]/20 text-[#10B981]'
                         }`}
                       >
                         {t.statusLabels[inq.status]}
@@ -322,7 +329,7 @@ export function AuthPortalModal({
 
                     <p className="text-xs leading-relaxed text-[#CBD5E1]">{inq.summary}</p>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-[#94A3B8]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#FFFFFF]/10 pt-3 text-xs text-[#94A3B8]">
                       <span>
                         {inq.contactName}
                         {inq.companyName ? ` · ${inq.companyName}` : ''}
@@ -334,7 +341,7 @@ export function AuthPortalModal({
                           <button
                             type="button"
                             onClick={() => void handleStatusUpdate(inq.id, 'in_review')}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#3B82F6]/40 px-3 py-1 text-[11px] font-medium text-[#60A5FA] hover:bg-[#3B82F6]/15"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/40 px-3 py-1 text-[11px] font-medium text-[#10B981] hover:bg-[#10B981]/15"
                           >
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                             <span>{t.markReviewBtn}</span>
@@ -344,7 +351,7 @@ export function AuthPortalModal({
                           <button
                             type="button"
                             onClick={() => void handleStatusUpdate(inq.id, 'archived')}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium text-[#CBD5E1] hover:border-white/40 hover:text-[#FFFFFF]"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#FFFFFF]/15 px-3 py-1 text-[11px] font-medium text-[#CBD5E1] hover:border-[#FFFFFF]/40 hover:text-[#FFFFFF]"
                           >
                             <Archive className="h-3 w-3" aria-hidden="true" />
                             <span>{t.archiveBtn}</span>

@@ -44,17 +44,17 @@ function InteractiveScreenMockup({
         {
           label: isArabic ? 'مرحلة التصميم والاعتماد' : 'Design & Prototype Approval',
           status: isArabic ? 'مكتمل' : 'Approved',
-          color: '#10B981',
+          strong: true,
         },
         {
           label: isArabic ? 'تطوير الواجهة وربط البيانات' : 'Interface & Database Integration',
           status: isArabic ? 'قيد التنفيذ' : 'In Progress',
-          color: '#F97316',
+          strong: true,
         },
         {
           label: isArabic ? 'اختبار السرعة عبر الجوال' : 'Cross-Device Verification',
           status: isArabic ? 'المرحلة التالية' : 'Up Next',
-          color: '#3B82F6',
+          strong: false,
         },
       ]
     : isOperations
@@ -62,49 +62,49 @@ function InteractiveScreenMockup({
           {
             label: isArabic ? 'مراجعة شحنة رقم 418' : 'Dispatch Batch #418 Review',
             status: isArabic ? 'معتمد' : 'Cleared',
-            color: '#10B981',
+            strong: true,
           },
           {
             label: isArabic ? 'توريد المخزون الأسبوعي' : 'Weekly Inventory Allocation',
             status: isArabic ? 'بانتظار التأكيد' : 'Pending Sign-off',
-            color: '#F97316',
+            strong: true,
           },
           {
             label: isArabic ? 'تحديث سجل الموردين' : 'Supplier Registry Sync',
             status: isArabic ? 'مباشر' : 'Synced',
-            color: '#3B82F6',
+            strong: false,
           },
         ]
       : [
           {
             label: isArabic ? 'معرض المنتجات المتجاوب' : 'Responsive Catalog Showcase',
             status: isArabic ? 'جاهز للجوال' : 'Mobile Tuned',
-            color: '#10B981',
+            strong: true,
           },
           {
             label: isArabic ? 'مبدّل العربية (RTL) / الإنجليزية' : 'Instant Arabic RTL / English Switch',
             status: isArabic ? 'متزامن' : 'Synchronized',
-            color: '#3B82F6',
+            strong: false,
           },
           {
             label: isArabic ? 'سلة الاستفسار والطلب المباشر' : 'One-Tap Inquiry & Order Flow',
             status: isArabic ? 'نشط' : 'Active Flow',
-            color: '#F97316',
+            strong: true,
           },
         ];
 
   return (
-    <div className="flex aspect-[16/9] items-center justify-center bg-[#030509] p-4 sm:p-6">
+    <div className="flex aspect-[16/9] items-center justify-center bg-[#050810] p-4 sm:p-6">
       <div
-        className={`flex h-full flex-col justify-between rounded-[16px] border border-white/12 bg-[#090E1A] p-4 shadow-2xl transition-all ${
+        className={`flex h-full flex-col justify-between rounded-[16px] border border-[#FFFFFF]/12 bg-[#090E1A] p-4 shadow-2xl transition-all ${
           mode === 'mobile' ? 'w-full max-w-[300px]' : 'w-full'
         }`}
       >
         {/* Mock Browser / App Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="flex items-center justify-between border-b border-[#FFFFFF]/10 pb-3">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#3B82F6]" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#FFFFFF] truncate">{title}</span>
+            <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+            <span className="truncate text-xs font-semibold text-[#FFFFFF]">{title}</span>
           </div>
           <span className="font-mono-tech text-[10px] text-[#94A3B8]">
             {mode === 'mobile' ? '390px Mobile' : '1440px Desktop'}
@@ -117,7 +117,7 @@ function InteractiveScreenMockup({
             mode === 'mobile' ? 'grid-cols-2' : 'grid-cols-3'
           }`}
         >
-          <div className="rounded-xl border border-white/8 bg-[#0F1626] p-2.5">
+          <div className="rounded-xl border border-[#FFFFFF]/10 bg-[#0F1626] p-2.5">
             <p className="font-mono-tech text-[10px] text-[#94A3B8]">
               {isArabic ? 'التوافق' : 'Layout'}
             </p>
@@ -125,7 +125,7 @@ function InteractiveScreenMockup({
               {isArabic ? 'عربي / EN' : 'RTL + LTR'}
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0F1626] p-2.5">
+          <div className="rounded-xl border border-[#FFFFFF]/10 bg-[#0F1626] p-2.5">
             <p className="font-mono-tech text-[10px] text-[#94A3B8]">
               {isArabic ? 'الحالة' : 'Status'}
             </p>
@@ -134,7 +134,7 @@ function InteractiveScreenMockup({
             </p>
           </div>
           {mode !== 'mobile' && (
-            <div className="rounded-xl border border-white/8 bg-[#0F1626] p-2.5">
+            <div className="rounded-xl border border-[#FFFFFF]/10 bg-[#0F1626] p-2.5">
               <p className="font-mono-tech text-[10px] text-[#94A3B8]">
                 {isArabic ? 'التجربة' : 'Experience'}
               </p>
@@ -150,19 +150,19 @@ function InteractiveScreenMockup({
           {rows.map((row) => (
             <div
               key={row.label}
-              className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-[#050810]/90 px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-lg border border-[#FFFFFF]/8 bg-[#050810]/90 px-3 py-2"
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: row.color }}
+                  className={`h-3.5 w-3.5 shrink-0 ${row.strong ? 'text-[#10B981]' : 'text-[#3B82F6]'}`}
                   aria-hidden="true"
                 />
-                <span className="text-xs text-[#FFFFFF] truncate">{row.label}</span>
+                <span className="truncate text-xs text-[#FFFFFF]">{row.label}</span>
               </div>
               <span
-                className="font-mono-tech text-[10px] font-medium shrink-0"
-                style={{ color: row.color }}
+                className={`shrink-0 font-mono-tech text-[10px] font-medium ${
+                  row.strong ? 'text-[#F97316]' : 'text-[#94A3B8]'
+                }`}
               >
                 {row.status}
               </span>
@@ -206,33 +206,33 @@ export function ProjectDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050810]/85 p-4 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
       <div
-        className="nv-page-enter relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] border border-[var(--nv-border-default)] bg-[#050810] shadow-[0_28px_90px_rgba(0,0,0,0.92)]"
+        className="nv-page-enter relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] border border-[var(--nv-border-default)] bg-[#090E1A] shadow-[0_28px_90px_rgba(0,0,0,0.92)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--nv-border-subtle)] bg-[#050810]/95 px-6 py-4 backdrop-blur-md">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--nv-border-subtle)] bg-[#090E1A]/95 px-6 py-4 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
-            <span className="font-semibold text-[#60A5FA]">{project.statusLabel}</span>
+            <span className="font-semibold text-[#F97316]">{project.statusLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{project.type}</span>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Live Preview Mode Switcher */}
-            <div className="flex items-center gap-1 rounded-lg border border-white/12 bg-[#090E1A] p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-[#FFFFFF]/12 bg-[#0F1626] p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('visual')}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-[11px] transition-colors ${
                   activeTab === 'visual'
-                    ? 'bg-[#3B82F6] text-[#FFFFFF] font-semibold'
-                    : 'text-[#CBD5E1] hover:text-[#FFFFFF]'
+                    ? 'bg-[var(--accent)] font-semibold text-[#FFFFFF]'
+                    : 'font-medium text-[#CBD5E1] hover:text-[#FFFFFF]'
                 }`}
               >
                 {isArabic ? 'التصميم' : 'Overview'}
@@ -240,10 +240,10 @@ export function ProjectDetailModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('interface')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] transition-colors ${
                   activeTab === 'interface'
-                    ? 'bg-[#3B82F6] text-[#FFFFFF] font-semibold'
-                    : 'text-[#CBD5E1] hover:text-[#FFFFFF]'
+                    ? 'bg-[var(--accent)] font-semibold text-[#FFFFFF]'
+                    : 'font-medium text-[#CBD5E1] hover:text-[#FFFFFF]'
                 }`}
               >
                 <LayoutGrid className="h-3 w-3" aria-hidden="true" />
@@ -252,10 +252,10 @@ export function ProjectDetailModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('mobile')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] transition-colors ${
                   activeTab === 'mobile'
-                    ? 'bg-[#3B82F6] text-[#FFFFFF] font-semibold'
-                    : 'text-[#CBD5E1] hover:text-[#FFFFFF]'
+                    ? 'bg-[var(--accent)] font-semibold text-[#FFFFFF]'
+                    : 'font-medium text-[#CBD5E1] hover:text-[#FFFFFF]'
                 }`}
               >
                 <Smartphone className="h-3 w-3" aria-hidden="true" />
@@ -267,7 +267,7 @@ export function ProjectDetailModal({
               type="button"
               onClick={onClose}
               aria-label={content.nav.closeMenuAria}
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-white/15 text-[#CBD5E1] transition-colors hover:border-[#3B82F6] hover:text-[#FFFFFF]"
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-[#CBD5E1] transition-colors hover:border-[var(--accent)] hover:text-[#FFFFFF]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -312,7 +312,7 @@ export function ProjectDetailModal({
               </p>
             </div>
             <div className="space-y-2">
-              <h3 className="font-mono-tech text-xs text-[#FB923C]">
+              <h3 className="font-mono-tech text-xs text-[#F97316]">
                 {work.labels.outcomeFocus}
               </h3>
               <p className="text-sm leading-relaxed text-[#FFFFFF]">

@@ -13,6 +13,8 @@ interface SecurityPageProps {
 export function SecurityPage({ content, onNavigate }: SecurityPageProps) {
   const { security } = content;
 
+  const scopeColors = ['#10B981', '#3B82F6', '#06B6D4'];
+
   return (
     <div>
       {/* Header Section */}
@@ -73,19 +75,27 @@ export function SecurityPage({ content, onNavigate }: SecurityPageProps) {
               {security.scopeTitle}
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {security.scopeBoundaries.map((item, idx) => (
-                <Reveal key={item.index} delayMs={idx * 50}>
-                  <div className="nv-rim-card h-full" style={{ ['--card-accent' as string]: '#10B981' }}>
-                    <article className="nv-rim-card-inner h-full p-6">
-                      <span className="font-mono-tech text-xs text-[#10B981]">{item.index}</span>
-                      <h3 className="mt-3 text-lg font-semibold text-[#FFFFFF]">{item.title}</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
-                        {item.explanation}
-                      </p>
-                    </article>
-                  </div>
-                </Reveal>
-              ))}
+              {security.scopeBoundaries.map((item, idx) => {
+                const color = scopeColors[idx % scopeColors.length];
+                return (
+                  <Reveal key={item.index} delayMs={idx * 60}>
+                    <div
+                      style={{ '--card-accent': color } as React.CSSProperties}
+                      className="nv-rim-card h-full"
+                    >
+                      <article className="nv-rim-card-inner h-full p-6">
+                        <span className="font-mono-tech text-xs" style={{ color }}>
+                          {item.index}
+                        </span>
+                        <h3 className="mt-3 text-lg font-semibold text-[#FFFFFF]">{item.title}</h3>
+                        <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+                          {item.explanation}
+                        </p>
+                      </article>
+                    </div>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -95,7 +105,7 @@ export function SecurityPage({ content, onNavigate }: SecurityPageProps) {
       <section className="bg-[#050810]">
         <div className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-24 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#090E1A] p-8 sm:p-10">
+            <div className="flex flex-col gap-5 rounded-[20px] border border-[var(--nv-border-subtle)] bg-[#0F1626] p-8 sm:p-10">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-[#10B981]" aria-hidden="true" />
                 <h2 className="text-xl font-semibold text-[#FFFFFF]">{security.roadmapTitle}</h2>

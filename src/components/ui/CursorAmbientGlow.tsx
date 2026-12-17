@@ -24,24 +24,24 @@ export function CursorAmbientGlow() {
       if (isVisible === visible) return;
       isVisible = visible;
       if (outerRef.current) {
-        outerRef.current.style.opacity = visible ? '1' : '0';
+        outerRef.current.style.opacity = visible ? '0.68' : '0';
       }
       if (innerRef.current) {
-        innerRef.current.style.opacity = visible ? '1' : '0';
+        innerRef.current.style.opacity = visible ? '0.72' : '0';
       }
     };
 
     const tick = () => {
-      outerX += (targetX - outerX) * 0.14;
-      outerY += (targetY - outerY) * 0.14;
-      innerX += (targetX - innerX) * 0.28;
-      innerY += (targetY - innerY) * 0.28;
+      outerX += (targetX - outerX) * 0.16;
+      outerY += (targetY - outerY) * 0.16;
+      innerX += (targetX - innerX) * 0.3;
+      innerY += (targetY - innerY) * 0.3;
 
       if (outerRef.current) {
-        outerRef.current.style.transform = `translate3d(${outerX - 310}px, ${outerY - 310}px, 0)`;
+        outerRef.current.style.transform = `translate3d(${outerX - 180}px, ${outerY - 180}px, 0)`;
       }
       if (innerRef.current) {
-        innerRef.current.style.transform = `translate3d(${innerX - 130}px, ${innerY - 130}px, 0)`;
+        innerRef.current.style.transform = `translate3d(${innerX - 75}px, ${innerY - 75}px, 0)`;
       }
 
       const stillMoving =
@@ -94,20 +94,20 @@ export function CursorAmbientGlow() {
     >
       <div
         ref={outerRef}
-        className="absolute top-0 left-0 h-[620px] w-[620px] rounded-full opacity-0 transition-opacity duration-300"
+        className="absolute top-0 left-0 h-[360px] w-[360px] rounded-full opacity-0 transition-opacity duration-300"
         style={{
           background:
-            'radial-gradient(circle, rgba(59,130,246,0.16) 0%, rgba(249,115,22,0.08) 38%, rgba(59,130,246,0.02) 58%, transparent 72%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent) 0%, color-mix(in srgb, var(--accent) 3.5%, transparent) 44%, transparent 72%)',
           mixBlendMode: 'screen',
           willChange: 'transform, opacity',
         }}
       />
       <div
         ref={innerRef}
-        className="absolute top-0 left-0 h-[260px] w-[260px] rounded-full opacity-0 transition-opacity duration-200"
+        className="absolute top-0 left-0 h-[150px] w-[150px] rounded-full opacity-0 transition-opacity duration-200"
         style={{
           background:
-            'radial-gradient(circle, rgba(96,165,250,0.22) 0%, rgba(251,146,60,0.1) 46%, transparent 72%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 68%)',
           mixBlendMode: 'screen',
           willChange: 'transform, opacity',
         }}

@@ -1,0 +1,43 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#050810" />
+  <radialGradient id="multiGlow" cx="0.72" cy="0.38" r="0.58">
+    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.34" />
+    <stop offset="48%" stop-color="#8B5CF6" stop-opacity="0.16" />
+    <stop offset="100%" stop-color="#050810" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="accentGradient" x1="88" y1="0" x2="620" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#3B82F6" />
+    <stop offset="50%" stop-color="#8B5CF6" />
+    <stop offset="100%" stop-color="#F97316" />
+  </linearGradient>
+  <rect width="1200" height="630" fill="url(#multiGlow)" />
+
+  <g opacity="0.38" stroke="url(#accentGradient)" stroke-width="1.4">
+    <path d="M580 120 C 760 80, 960 220, 1180 160" />
+    <path d="M560 175 C 770 130, 950 270, 1180 215" />
+    <path d="M540 230 C 780 185, 960 320, 1180 270" />
+    <path d="M540 285 C 785 245, 965 370, 1180 325" stroke-width="2" stroke-opacity="0.85" />
+    <path d="M560 340 C 790 305, 960 420, 1180 380" />
+    <path d="M580 395 C 795 360, 955 470, 1180 435" />
+    <path d="M600 450 C 805 420, 960 515, 1180 490" />
+  </g>
+
+  <circle cx="912" cy="306" r="5" fill="#FFFFFF" />
+  <circle cx="912" cy="306" r="14" fill="#F97316" fill-opacity="0.35" />
+
+  <rect x="88" y="132" width="60" height="60" rx="14" fill="#0F1626" stroke="#3B82F6" stroke-opacity="0.65" />
+  <path d="M105 178V146L131 178V146" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <text x="88" y="255" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" letter-spacing="4">
+    NERAVEM · نيرافيم
+  </text>
+  <text x="88" y="330" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="600" letter-spacing="-1">
+    Engineering the Future.
+  </text>
+  <text x="88" y="402" fill="url(#accentGradient)" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="600" letter-spacing="-1">
+    Building with Purpose.
+  </text>
+  <text x="88" y="476" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="24">
+    Websites, client portals, and custom software built for clarity.
+  </text>
+</svg>
