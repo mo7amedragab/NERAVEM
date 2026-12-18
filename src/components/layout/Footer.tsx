@@ -1,4 +1,4 @@
-import { Mail, Phone } from 'lucide-react';
+import { Globe, Mail, Phone } from 'lucide-react';
 import { Language, PageId } from '../../types';
 import { SiteContent } from '../../i18n/content';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../config/contact';
@@ -6,6 +6,8 @@ import { BrandLogo } from '../ui/BrandLogo';
 
 interface FooterProps {
   language: Language;
+  visualLanguage?: Language;
+  isSwitchingLanguage?: boolean;
   content: SiteContent;
   onNavigate: (page: PageId, sectionId?: string) => void;
   onSetLanguage: (lang: Language) => void;
@@ -13,6 +15,8 @@ interface FooterProps {
 
 export function Footer({
   language,
+  visualLanguage = language,
+  isSwitchingLanguage = false,
   content,
   onNavigate,
   onSetLanguage,
@@ -29,7 +33,7 @@ export function Footer({
   return (
     <footer className="border-t border-[var(--nv-border-subtle)] bg-[#050810]">
       {/* Upper Footer */}
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <div data-lang-morph="footer-upper" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           <div className="space-y-5 md:col-span-5">
             <BrandLogo variant="horizontal" surface="dark" size="md" isArabic={language === 'ar'} />
@@ -164,28 +168,50 @@ export function Footer({
       {/* Bottom Legal & Language Tier */}
       <div className="border-t border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-[#94A3B8] sm:flex-row sm:px-6 lg:px-8">
-          <p>{content.footer.copyright}</p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onSetLanguage('en')}
-              className={`px-2 py-1 transition-colors ${
-                language === 'en' ? 'font-bold text-[#FFFFFF]' : 'hover:text-[#FFFFFF]'
+          <p data-lang-morph="footer-copy">{content.footer.copyright}</p>
+          <div
+            dir="ltr"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050810]/90 p-1"
+            role="group"
+            aria-label={content.nav.switchLanguageAria}
+          >
+            <Globe
+              className={`ms-1.5 h-3.5 w-3.5 text-[var(--accent)] transition-transform duration-500 ease-out ${
+                visualLanguage === 'ar' ? 'rotate-180' : 'rotate-0'
               }`}
-            >
-              EN
-            </button>
-            <span className="h-3 w-px bg-white/20" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => onSetLanguage('ar')}
-              lang="ar"
-              className={`px-2 py-1 transition-colors ${
-                language === 'ar' ? 'font-bold text-[#FFFFFF]' : 'hover:text-[#FFFFFF]'
-              }`}
-            >
-              AR
-            </button>
+              aria-hidden="true"
+            />
+            <div className="relative grid grid-cols-2 items-center">
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full bg-white/[0.12] transition-transform duration-300 ease-out ${
+                  visualLanguage === 'ar' ? 'translate-x-full' : 'translate-x-0'
+                }`}
+              />
+              <button
+                type="button"
+                disabled={isSwitchingLanguage}
+                onClick={() => onSetLanguage('en')}
+                aria-pressed={visualLanguage === 'en'}
+                className={`relative z-10 min-w-[34px] rounded-full px-2 py-1 text-center transition-colors ${
+                  visualLanguage === 'en' ? 'font-bold text-[#FFFFFF]' : 'hover:text-[#FFFFFF]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                disabled={isSwitchingLanguage}
+                onClick={() => onSetLanguage('ar')}
+                aria-pressed={visualLanguage === 'ar'}
+                lang="ar"
+                className={`relative z-10 min-w-[34px] rounded-full px-2 py-1 text-center transition-colors ${
+                  visualLanguage === 'ar' ? 'font-bold text-[#FFFFFF]' : 'hover:text-[#FFFFFF]'
+                }`}
+              >
+                AR
+              </button>
+            </div>
           </div>
         </div>
       </div>

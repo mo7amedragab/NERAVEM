@@ -62,6 +62,9 @@ function getInitialLanguage(): Language {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [visualLanguage, setVisualLanguage] = useState<Language>(getInitialLanguage);
+  const [langPhase, setLangPhase] = useState<'idle' | 'exiting' | 'swapping' | 'entering'>('idle');
+  const [langDir, setLangDir] = useState<'to-ar' | 'to-en'>('to-ar');
   const [content, setContent] = useState<SiteContent | null>(null);
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
     parseHashToPage(window.location.hash)
@@ -79,6 +82,20 @@ export default function App() {
 
   const authUnsubscribeRef = useRef<(() => void) | null>(null);
   const authSubscribedRef = useRef(false);
+  const langTimersRef = useRef<number[]>([]);
+  const langRafsRef = useRef<number[]>([]);
+  const langSwitchingRef = useRef(false);
+
+  const clearLangTimers = useCallback(() => {
+    for (const timerId of langTimersRef.current) {
+      window.clearTimeout(timerId);
+    }
+    langTimersRef.current = [];
+    for (const rafId of langRafsRef.current) {
+      window.cancelAnimationFrame(rafId);
+    }
+    langRafsRef.current = [];
+  }, []);
 
   const ensureAuthSubscription = useCallback(() => {
     if (authSubscribedRef.current) return;
@@ -95,20 +112,74 @@ export default function App() {
     return () => {
       authUnsubscribeRef.current?.();
       authUnsubscribeRef.current = null;
+      clearLangTimers();
     };
-  }, []);
+  }, [clearLangTimers]);
 
   useEffect(() => {
     let cancelled = false;
     void loadSiteContent(language).then((loaded) => {
       if (!cancelled) {
         setContent(loaded);
+        // Quietly warm the alternate language dictionary so switching animates instantaneously
+        const otherLang: Language = language === 'ar' ? 'en' : 'ar';
+        void loadSiteContent(otherLang);
       }
     });
     return () => {
       cancelled = true;
     };
   }, [language]);
+
+  const handleSetLanguage = useCallback(
+    async (nextLang: Language) => {
+      if (nextLang === language || langSwitchingRef.current) return;
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const nextContent = await loadSiteContent(nextLang);
+
+      if (reducedMotion) {
+        setVisualLanguage(nextLang);
+        setLanguage(nextLang);
+        setContent(nextContent);
+        return;
+      }
+
+      langSwitchingRef.current = true;
+      clearLangTimers();
+
+      const nextDir = nextLang === 'ar' ? 'to-ar' : 'to-en';
+      setLangDir(nextDir);
+      // Immediately begin smooth canvas dome glide & header toggle slide
+      setVisualLanguage(nextLang);
+      setLangPhase('exiting');
+
+      const swapTimer = window.setTimeout(() => {
+        setLangPhase('swapping');
+        const root = document.documentElement;
+        root.lang = nextLang;
+        root.dir = nextLang === 'ar' ? 'rtl' : 'ltr';
+        setLanguage(nextLang);
+        setContent(nextContent);
+
+        const raf1 = window.requestAnimationFrame(() => {
+          const raf2 = window.requestAnimationFrame(() => {
+            setLangPhase('entering');
+            const finishTimer = window.setTimeout(() => {
+              setLangPhase('idle');
+              langSwitchingRef.current = false;
+            }, 620);
+            langTimersRef.current.push(finishTimer);
+          });
+          langRafsRef.current.push(raf2);
+        });
+        langRafsRef.current.push(raf1);
+      }, 175);
+
+      langTimersRef.current = [swapTimer];
+    },
+    [clearLangTimers, language]
+  );
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -193,8 +264,22 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#050810] text-[#FFFFFF]">
+    <div
+      className="nv-lang-root relative flex min-h-screen flex-col overflow-x-clip bg-[#050810] text-[#FFFFFF]"
+      data-lang-phase={langPhase}
+      data-lang-dir={langDir}
+    >
       <CursorAmbientGlow />
+
+      {langPhase !== 'idle' && (
+        <div
+          key={`lang-veil-${visualLanguage}`}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[65] overflow-hidden"
+        >
+          <div className="nv-lang-beam" data-lang-dir={langDir} />
+        </div>
+      )}
 
       <a
         href="#main-content"
@@ -206,10 +291,12 @@ export default function App() {
       <Header
         currentPage={currentPage}
         language={language}
+        visualLanguage={visualLanguage}
+        isSwitchingLanguage={langPhase !== 'idle'}
         content={content}
         user={user}
         onNavigate={handleNavigate}
-        onSetLanguage={setLanguage}
+        onSetLanguage={handleSetLanguage}
         onOpenAuth={handleOpenAuth}
       />
 
@@ -230,46 +317,51 @@ export default function App() {
               <HomePage
                 content={content}
                 language={language}
+                visualLanguage={visualLanguage}
                 onNavigate={handleNavigate}
                 onInspectIcon={setActiveIconDetail}
                 onStartFocusedProject={handleStartFocusedProject}
               />
             )}
-            {currentPage === 'about' && (
-              <AboutPage content={content} onNavigate={handleNavigate} />
-            )}
-            {currentPage === 'software' && (
-              <SoftwarePage
-                content={content}
-                language={language}
-                onNavigate={handleNavigate}
-                onInspectIcon={setActiveIconDetail}
-              />
-            )}
-            {currentPage === 'security' && (
-              <SecurityPage content={content} onNavigate={handleNavigate} />
-            )}
-            {currentPage === 'neri' && (
-              <NeriAiPage content={content} onNavigate={handleNavigate} />
-            )}
-            {currentPage === 'work' && (
-              <WorkPage content={content} language={language} onNavigate={handleNavigate} />
-            )}
-            {currentPage === 'contact' && (
-              <ContactPage
-                content={content}
-                language={language}
-                user={user}
-                prefillProjectType={prefillContact.projectType}
-                prefillDomainFocus={prefillContact.domainFocus}
-                prefillSummary={prefillContact.summary}
-                onOpenAuth={handleOpenAuth}
-                onUserAuthenticated={(signedInUser) => {
-                  setUser(signedInUser);
-                  setAuthReady(true);
-                  ensureAuthSubscription();
-                }}
-              />
+            {currentPage !== 'home' && (
+              <div data-lang-morph="page">
+                {currentPage === 'about' && (
+                  <AboutPage content={content} onNavigate={handleNavigate} />
+                )}
+                {currentPage === 'software' && (
+                  <SoftwarePage
+                    content={content}
+                    language={language}
+                    onNavigate={handleNavigate}
+                    onInspectIcon={setActiveIconDetail}
+                  />
+                )}
+                {currentPage === 'security' && (
+                  <SecurityPage content={content} onNavigate={handleNavigate} />
+                )}
+                {currentPage === 'neri' && (
+                  <NeriAiPage content={content} onNavigate={handleNavigate} />
+                )}
+                {currentPage === 'work' && (
+                  <WorkPage content={content} language={language} onNavigate={handleNavigate} />
+                )}
+                {currentPage === 'contact' && (
+                  <ContactPage
+                    content={content}
+                    language={language}
+                    user={user}
+                    prefillProjectType={prefillContact.projectType}
+                    prefillDomainFocus={prefillContact.domainFocus}
+                    prefillSummary={prefillContact.summary}
+                    onOpenAuth={handleOpenAuth}
+                    onUserAuthenticated={(signedInUser) => {
+                      setUser(signedInUser);
+                      setAuthReady(true);
+                      ensureAuthSubscription();
+                    }}
+                  />
+                )}
+              </div>
             )}
           </div>
         </Suspense>
@@ -277,9 +369,11 @@ export default function App() {
 
       <Footer
         language={language}
+        visualLanguage={visualLanguage}
+        isSwitchingLanguage={langPhase !== 'idle'}
         content={content}
         onNavigate={handleNavigate}
-        onSetLanguage={setLanguage}
+        onSetLanguage={handleSetLanguage}
       />
 
       {authModalMounted && (

@@ -1,12 +1,27 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
+type RevealVariant = 'up' | 'left' | 'right' | 'scale';
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
   delayMs?: number;
+  variant?: RevealVariant;
 }
 
-export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
+const VARIANT_CLASSES: Record<RevealVariant, string> = {
+  up: 'nv-reveal',
+  left: 'nv-reveal nv-reveal-left',
+  right: 'nv-reveal nv-reveal-right',
+  scale: 'nv-reveal nv-reveal-scale',
+};
+
+export function Reveal({
+  children,
+  className = '',
+  delayMs = 0,
+  variant = 'up',
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -24,7 +39,7 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
     }
 
     const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
+    if (rect.top < window.innerHeight * 0.88) {
       setVisible(true);
       return;
     }
@@ -36,7 +51,7 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.04, rootMargin: '110px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
     );
 
     observer.observe(node);
@@ -46,8 +61,8 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      style={delayMs > 0 ? { transitionDelay: `${Math.min(delayMs, 75)}ms` } : undefined}
-      className={`nv-reveal ${visible ? 'nv-reveal-visible' : ''} ${className}`}
+      style={delayMs > 0 ? { transitionDelay: `${Math.min(delayMs, 260)}ms` } : undefined}
+      className={`${VARIANT_CLASSES[variant]} ${visible ? 'nv-reveal-visible' : ''} ${className}`}
     >
       {children}
     </div>

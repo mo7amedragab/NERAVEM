@@ -44,6 +44,7 @@ import { TechnologyGrid } from '../components/ui/TechnologyGrid';
 interface HomePageProps {
   content: SiteContent;
   language: Language;
+  visualLanguage?: Language;
   onNavigate: (page: PageId, sectionId?: string) => void;
   onInspectIcon: (detail: DedicatedIconDetail) => void;
   onStartFocusedProject: (projectType?: string, domainFocus?: string, summary?: string) => void;
@@ -69,6 +70,7 @@ const WORK_IMAGES: Record<string, string> = {
   'client-portal': BRAND_IMAGES.workEnterprise,
   'operations-console': BRAND_IMAGES.workOperations,
   'bilingual-commerce': BRAND_IMAGES.workCommerce,
+  'booking-saas': BRAND_IMAGES.workPortal,
 };
 
 const DOMAIN_BACKGROUNDS: Record<string, string> = {
@@ -104,11 +106,83 @@ const PILLAR_STYLES: Record<PageId, { icon: typeof Globe; accent: string }> = {
 const STANDARD_ICONS = [Sparkles, Zap, Cpu, ShieldCheck, Lock];
 const STANDARD_COLORS = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981', '#06B6D4'];
 const STAGE_COLORS = ['#3B82F6', '#F97316', '#8B5CF6', '#10B981', '#06B6D4', '#EC4899'];
-const WORK_COLORS = ['#3B82F6', '#F97316', '#10B981'];
+const WORK_COLORS = ['#3B82F6', '#F97316', '#10B981', '#8B5CF6'];
+
+interface HeroPhrase {
+  text: string;
+  accent: string;
+}
+
+function HeroTypedLine({
+  phrases,
+  onAccentChange,
+}: {
+  phrases: HeroPhrase[];
+  onAccentChange: (accent: string) => void;
+}) {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [typedCount, setTypedCount] = useState(phrases[0]?.text.length ?? 0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    setPhraseIndex(0);
+    setTypedCount(phrases[0]?.text.length ?? 0);
+    setIsDeleting(false);
+  }, [phrases]);
+
+  const activePhrase = phrases[phraseIndex] ?? phrases[0];
+
+  useEffect(() => {
+    if (activePhrase?.accent) {
+      onAccentChange(activePhrase.accent);
+    }
+  }, [activePhrase?.accent, onAccentChange]);
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches) {
+      setPhraseIndex(0);
+      setTypedCount(phrases[0]?.text.length ?? 0);
+      setIsDeleting(false);
+      return;
+    }
+
+    const fullText = activePhrase?.text ?? '';
+    let timer = 0;
+
+    if (!isDeleting && typedCount < fullText.length) {
+      timer = window.setTimeout(() => setTypedCount((c) => c + 1), 36);
+    } else if (!isDeleting && typedCount >= fullText.length) {
+      timer = window.setTimeout(() => setIsDeleting(true), 2000);
+    } else if (isDeleting && typedCount > 0) {
+      timer = window.setTimeout(() => setTypedCount((c) => c - 1), 20);
+    } else {
+      timer = window.setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((idx) => (idx + 1) % phrases.length);
+      }, 150);
+    }
+
+    return () => window.clearTimeout(timer);
+  }, [activePhrase?.text, phrases, isDeleting, typedCount]);
+
+  const displayedPhrase = (activePhrase?.text ?? '').slice(0, typedCount);
+
+  return (
+    <span className="mt-1.5 block min-h-[1.12em]">
+      <span className="nv-headline-gradient">{displayedPhrase}</span>
+      <span
+        className="nv-cursor-blink ms-1 inline-block h-[0.78em] w-[3px] align-baseline rounded-full bg-[var(--accent)]"
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
 
 export function HomePage({
   content,
   language,
+  visualLanguage = language,
   onNavigate,
   onInspectIcon,
   onStartFocusedProject,
@@ -127,7 +201,7 @@ export function HomePage({
   const activeStage = home.approachJourney[activeStageIdx];
   const activeStageColor = STAGE_COLORS[activeStageIdx % STAGE_COLORS.length];
 
-  const heroPhrases = useMemo(
+  const heroPhrases = useMemo<HeroPhrase[]>(
     () =>
       language === 'ar'
         ? [
@@ -143,57 +217,17 @@ export function HomePage({
     [home.heroHeadlineLine2, language]
   );
 
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [typedCount, setTypedCount] = useState(home.heroHeadlineLine2.length);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [activeAccent, setActiveAccent] = useState('#3B82F6');
 
   useEffect(() => {
-    setPhraseIndex(0);
-    setTypedCount(heroPhrases[0].text.length);
-    setIsDeleting(false);
-  }, [heroPhrases]);
-
-  const activePhrase = heroPhrases[phraseIndex] ?? heroPhrases[0];
-
-  useEffect(() => {
-    document.documentElement.style.setProperty('--accent', activePhrase.accent);
-  }, [activePhrase.accent]);
+    document.documentElement.style.setProperty('--accent', activeAccent);
+  }, [activeAccent]);
 
   useEffect(() => {
     return () => {
       document.documentElement.style.setProperty('--accent', '#3B82F6');
     };
   }, []);
-
-  useEffect(() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motionQuery.matches) {
-      setPhraseIndex(0);
-      setTypedCount(heroPhrases[0].text.length);
-      setIsDeleting(false);
-      return;
-    }
-
-    const fullText = activePhrase.text;
-    let timer = 0;
-
-    if (!isDeleting && typedCount < fullText.length) {
-      timer = window.setTimeout(() => setTypedCount((c) => c + 1), 42);
-    } else if (!isDeleting && typedCount >= fullText.length) {
-      timer = window.setTimeout(() => setIsDeleting(true), 2100);
-    } else if (isDeleting && typedCount > 0) {
-      timer = window.setTimeout(() => setTypedCount((c) => c - 1), 22);
-    } else {
-      timer = window.setTimeout(() => {
-        setIsDeleting(false);
-        setPhraseIndex((idx) => (idx + 1) % heroPhrases.length);
-      }, 180);
-    }
-
-    return () => window.clearTimeout(timer);
-  }, [activePhrase.text, heroPhrases.length, isDeleting, typedCount]);
-
-  const displayedPhrase = activePhrase.text.slice(0, typedCount);
 
   const handleScrollTo = (id: string) => {
     const target = document.getElementById(id);
@@ -293,65 +327,70 @@ export function HomePage({
 
   return (
     <div>
-      {/* 1. HERO — Obsidian Canvas + Borderless Orbital Sphere + Kinetic Headline + Multi-Color Pillar Cards */}
+      {/* 1. HERO — Obsidian Canvas + Borderless Animated 3D Wireframe Sculpture + Kinetic Headline + Multi-Color Pillar Cards */}
       <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[var(--nv-border-subtle)] bg-[#050810]">
-        <div
-          className="nv-glow-breath pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 58% at 76% 36%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, rgba(139, 92, 246, 0.12) 44%, rgba(249, 115, 22, 0.06) 66%, transparent 80%)',
-          }}
-          aria-hidden="true"
+        <HeroOrbitalVisual
+          accentColor={activeAccent}
+          isRtl={visualLanguage === 'ar'}
+          alt={home.heroImageAlt}
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-20 pb-3 sm:px-6 sm:pt-24 sm:pb-4 lg:px-8 lg:pt-24 lg:pb-4">
-          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="space-y-4 sm:space-y-5 lg:col-span-7">
-              <p className="font-mono-tech text-xs tracking-widest text-[var(--accent)]">
-                {home.heroKicker}
-              </p>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 pb-4 sm:px-6 sm:pt-28 sm:pb-6 lg:px-8 lg:pt-32 lg:pb-6">
+          <div className="max-w-2xl space-y-5 sm:space-y-6">
+            <p
+              data-lang-morph="hero-kicker"
+              data-lang-stagger="1"
+              className="font-mono-tech text-xs tracking-widest text-[var(--accent)] transition-colors duration-700"
+            >
+              {home.heroKicker}
+            </p>
 
-              <h1 className="headline-balance text-[clamp(2rem,3.6vw,3.4rem)] font-semibold leading-[1.08] tracking-tight text-[#FFFFFF]">
-                <span className="block">{home.heroHeadlineLine1}</span>
-                <span className="mt-1.5 block min-h-[1.12em]">
-                  <span className="nv-headline-gradient">{displayedPhrase}</span>
-                  <span
-                    className="nv-cursor-blink ms-1 inline-block h-[0.78em] w-[3px] align-baseline rounded-full bg-[var(--accent)]"
-                    aria-hidden="true"
-                  />
-                </span>
-              </h1>
+            <h1
+              data-lang-morph="hero-title"
+              data-lang-stagger="2"
+              className="headline-balance text-[clamp(2.25rem,4.3vw,3.85rem)] font-semibold leading-[1.06] tracking-tight text-[#FFFFFF]"
+            >
+              <span className="block">{home.heroHeadlineLine1}</span>
+              <HeroTypedLine phrases={heroPhrases} onAccentChange={setActiveAccent} />
+            </h1>
 
-              <p className="max-w-xl text-sm leading-[1.6] text-[#CBD5E1] sm:text-base lg:text-[17px]">
-                {home.heroDescription}
-              </p>
+            <p
+              data-lang-morph="hero-desc"
+              data-lang-stagger="3"
+              className="max-w-xl text-sm leading-[1.6] text-[#CBD5E1] sm:text-base lg:text-[17px]"
+            >
+              {home.heroDescription}
+            </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-0.5 sm:gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
-                  className="nv-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
-                >
-                  <span>{home.primaryCta}</span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleScrollTo('scope-wizard')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#FFFFFF]/[0.04] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] backdrop-blur-sm transition-all duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent)]/15 sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
-                >
-                  <Compass className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                  <span>{home.secondaryCta}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <HeroOrbitalVisual alt={home.heroImageAlt} />
+            <div
+              data-lang-morph="hero-ctas"
+              data-lang-stagger="4"
+              className="flex flex-wrap items-center gap-3 pt-1 sm:gap-3.5"
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate('contact')}
+                className="nv-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
+              >
+                <span>{home.primaryCta}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleScrollTo('scope-wizard')}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#090E1A]/75 px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]/15 sm:min-h-[46px] sm:px-7 whitespace-nowrap shrink-0"
+              >
+                <Compass className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <span>{home.secondaryCta}</span>
+              </button>
             </div>
           </div>
 
-          <div className="mt-3 hidden items-center gap-3 lg:flex">
+          <div
+            data-lang-morph="hero-scroll"
+            data-lang-stagger="4"
+            className="mt-8 hidden items-center gap-3 lg:flex"
+          >
             <button
               type="button"
               onClick={handleScrollDown}
@@ -367,7 +406,11 @@ export function HomePage({
         </div>
 
         {/* 4 Pillar Cards — Boxless at rest, Distinct Multi-Color Glass Box + Icon Pops Out on Hover */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6 sm:pb-5 lg:px-8 lg:pb-6">
+        <div
+          data-lang-morph="hero-pillars"
+          data-lang-stagger="5"
+          className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6 sm:pb-5 lg:px-8 lg:pb-6"
+        >
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {home.heroPillars.map((pillar) => {
               const styleMeta = PILLAR_STYLES[pillar.id] ?? {
@@ -420,40 +463,43 @@ export function HomePage({
       </section>
 
       {/* 2. BRAND INTRODUCTION */}
-      <section className="border-b border-[var(--nv-border-subtle)] bg-[#090E1A]">
+      <div data-lang-morph="sections">
+        <section className="border-b border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-          <Reveal>
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
-              <div className="space-y-4 lg:col-span-7">
-                <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
-                  {home.introHeading}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
+            <Reveal variant="left" className="space-y-4 lg:col-span-7">
+              <p className="font-mono-tech text-xs tracking-wide text-[var(--accent)]">
+                {home.introHeading}
+              </p>
+              <h2 className="headline-balance text-2xl font-semibold leading-[1.15] tracking-tight text-[#FFFFFF] sm:text-4xl lg:text-[2.75rem]">
+                {home.introTitle}
+              </h2>
+            </Reveal>
+            <Reveal
+              variant="right"
+              delayMs={90}
+              className="flex flex-col justify-between space-y-6 border-t border-[var(--nv-border-subtle)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-s lg:ps-10 lg:pt-0"
+            >
+              <div className="space-y-4">
+                <p className="text-base font-medium leading-relaxed text-[#FFFFFF] sm:text-lg">
+                  {home.introLead}
                 </p>
-                <h2 className="headline-balance text-2xl font-semibold leading-[1.15] tracking-tight text-[#FFFFFF] sm:text-4xl lg:text-[2.75rem]">
-                  {home.introTitle}
-                </h2>
+                <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+                  {home.introBody}
+                </p>
               </div>
-              <div className="flex flex-col justify-between space-y-6 border-t border-[var(--nv-border-subtle)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-s lg:ps-10 lg:pt-0">
-                <div className="space-y-4">
-                  <p className="text-base font-medium leading-relaxed text-[#FFFFFF] sm:text-lg">
-                    {home.introLead}
-                  </p>
-                  <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                    {home.introBody}
-                  </p>
-                </div>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('about')}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--accent)] transition-colors hover:text-[#FFFFFF]"
-                  >
-                    <span>{home.introLinkLabel}</span>
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  </button>
-                </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('about')}
+                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--accent)] transition-colors hover:text-[#FFFFFF]"
+                >
+                  <span>{home.introLinkLabel}</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </button>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -555,7 +601,7 @@ export function HomePage({
                       <button
                         type="button"
                         onClick={() => onStartFocusedProject(model.projectType, model.title)}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#050810]/65 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] backdrop-blur-sm transition-all group-hover:border-white/40 hover:!border-transparent hover:bg-[var(--card-accent)] hover:text-[#FFFFFF]"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#FFFFFF]/25 bg-[#050810]/85 px-5 py-2.5 text-xs font-semibold text-[#FFFFFF] transition-all duration-150 group-hover:border-white/40 hover:!border-transparent hover:bg-[var(--card-accent)] hover:text-[#FFFFFF]"
                       >
                         <span>{model.ctaLabel}</span>
                         <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -595,36 +641,29 @@ export function HomePage({
 
           <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 lg:grid-cols-12">
             {work.projects.map((project, idx) => {
-              const isLead = idx === 0;
+              const isWide = idx === 0 || idx === 3;
               const workAccent = WORK_COLORS[idx % WORK_COLORS.length];
               return (
                 <Reveal
                   key={project.id}
-                  delayMs={idx * 60}
-                  className={isLead ? 'lg:col-span-12' : 'lg:col-span-6'}
+                  delayMs={idx * 70}
+                  variant={idx % 2 === 0 ? 'up' : 'scale'}
+                  className={isWide ? 'lg:col-span-7' : 'lg:col-span-5'}
                 >
                   <div
                     style={{ '--card-accent': workAccent } as React.CSSProperties}
                     className="nv-rim-card h-full"
                   >
-                    <article
-                      className={`nv-rim-card-inner group flex h-full flex-col overflow-hidden ${
-                        isLead ? 'lg:grid lg:grid-cols-12' : 'justify-between'
-                      }`}
-                    >
-                      <div className={isLead ? 'lg:col-span-7' : ''}>
+                    <article className="nv-rim-card-inner group flex h-full flex-col justify-between overflow-hidden">
+                      <div>
                         <EditorialImage
                           src={WORK_IMAGES[project.id]}
                           alt={project.imageAlt}
-                          aspectClass={isLead ? 'aspect-[16/10] lg:h-full' : 'aspect-[16/10]'}
+                          aspectClass="aspect-[16/10]"
                           imgClassName="nv-case-img"
                         />
                       </div>
-                      <div
-                        className={`flex flex-col justify-between p-5 sm:p-8 ${
-                          isLead ? 'lg:col-span-5' : 'flex-1'
-                        }`}
-                      >
+                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-8">
                         <div className="space-y-3 sm:space-y-4">
                           <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
                             <span className="font-semibold" style={{ color: workAccent }}>
@@ -870,7 +909,9 @@ export function HomePage({
             </div>
           </Reveal>
 
-          <TechnologyGrid content={content} onInspectTech={openTechView} />
+          <Reveal variant="scale" delayMs={80}>
+            <TechnologyGrid content={content} onInspectTech={openTechView} />
+          </Reveal>
         </div>
       </section>
 
@@ -1021,13 +1062,13 @@ export function HomePage({
             />
           </Reveal>
 
-          <div className="mt-10 sm:mt-12">
+          <Reveal variant="scale" delayMs={80} className="mt-10 sm:mt-12">
             <ProjectScopeWizard
               planner={home.scopePlanner}
               language={language}
               onApplyPlan={onStartFocusedProject}
             />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -1165,7 +1206,7 @@ export function HomePage({
       <section className="border-b border-[var(--nv-border-subtle)] bg-[#090E1A]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-            <Reveal delayMs={0}>
+            <Reveal variant="left" delayMs={0}>
               {/* NERAVEM Security Card (Coming Soon) */}
               <div
                 data-active={activeDivisionCard === 'security'}
@@ -1222,7 +1263,7 @@ export function HomePage({
               </div>
 
             </Reveal>
-            <Reveal delayMs={60}>
+            <Reveal variant="right" delayMs={85}>
               {/* NERI AI Card (Under Development) */}
               <div
                 data-active={activeDivisionCard === 'neri'}
@@ -1392,6 +1433,7 @@ export function HomePage({
           </Reveal>
         </div>
       </section>
+      </div>
 
       <ProjectDetailModal
         project={inspectedProject}

@@ -92,7 +92,8 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
   const [selectedCategory, setSelectedCategory] = useState<TechCategoryId>('all');
   const [activeTechId, setActiveTechId] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 50, visible: false });
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  const spotlightRafRef = useRef<number | null>(null);
 
   const filteredItems =
     selectedCategory === 'all'
@@ -104,11 +105,20 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
     filteredItems[0];
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!gridRef.current) return;
-    const rect = gridRef.current.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    setSpotlight({ x, y, visible: true });
+    const gridEl = gridRef.current;
+    const spotEl = spotlightRef.current;
+    if (!gridEl || !spotEl) return;
+    const clientX = event.clientX;
+    const clientY = event.clientY;
+    if (spotlightRafRef.current !== null) return;
+    spotlightRafRef.current = window.requestAnimationFrame(() => {
+      spotlightRafRef.current = null;
+      const rect = gridEl.getBoundingClientRect();
+      const x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+      const y = ((clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+      spotEl.style.opacity = '0.72';
+      spotEl.style.background = `radial-gradient(circle 420px at ${x}% ${y}%, color-mix(in srgb, ${activeTech?.accentHex || 'var(--accent)'} 26%, transparent) 0%, transparent 70%)`;
+    });
   };
 
   return (
@@ -143,16 +153,19 @@ export function TechnologyGrid({ content, onInspectTech }: TechnologyGridProps) 
         ref={gridRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => {
-          setSpotlight((prev) => ({ ...prev, visible: false }));
+          if (spotlightRef.current) {
+            spotlightRef.current.style.opacity = '0.26';
+          }
           setActiveTechId(null);
         }}
         className="relative"
       >
         <div
+          ref={spotlightRef}
           className="pointer-events-none absolute -inset-10 rounded-[28px] transition-opacity duration-300"
           style={{
-            opacity: spotlight.visible ? 0.72 : 0.26,
-            background: `radial-gradient(circle 420px at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, ${activeTech?.accentHex || 'var(--accent)'} 26%, transparent) 0%, transparent 70%)`,
+            opacity: 0.26,
+            background: `radial-gradient(circle 420px at 50% 50%, color-mix(in srgb, ${activeTech?.accentHex || 'var(--accent)'} 24%, transparent) 0%, transparent 70%)`,
           }}
           aria-hidden="true"
         />

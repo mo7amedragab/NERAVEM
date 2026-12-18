@@ -112,11 +112,21 @@ export interface ScopePlannerContent {
   ofLabel: string;
   backLabel: string;
   restartLabel: string;
+  nextStepLabel: string;
+  stepTitles: string[];
+  audienceLabel: string;
+  featuresLabel: string;
+  languageChoiceLabel: string;
+  readinessLabel: string;
+  timelineLabel: string;
   recommendationKicker: string;
   recommendedTrackLabel: string;
   estimatedPaceLabel: string;
   includedOutcomesLabel: string;
+  selectedFeaturesLabel: string;
   sendPlanCta: string;
+  copyPlanLabel: string;
+  copiedPlanLabel: string;
   goals: {
     id: string;
     title: string;
@@ -125,6 +135,16 @@ export interface ScopePlannerContent {
     recommendedTitle: string;
     paceBase: string;
     outcomes: string[];
+  }[];
+  audienceOptions: {
+    id: string;
+    title: string;
+    subtitle: string;
+  }[];
+  featureOptions: {
+    id: string;
+    title: string;
+    subtitle: string;
   }[];
   readinessOptions: {
     id: string;

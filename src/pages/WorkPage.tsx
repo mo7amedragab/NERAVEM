@@ -17,6 +17,7 @@ const WORK_IMAGES: Record<string, string> = {
   'client-portal': BRAND_IMAGES.workEnterprise,
   'operations-console': BRAND_IMAGES.workOperations,
   'bilingual-commerce': BRAND_IMAGES.workCommerce,
+  'booking-saas': BRAND_IMAGES.workPortal,
 };
 
 export function WorkPage({ content, language, onNavigate }: WorkPageProps) {
@@ -30,7 +31,7 @@ export function WorkPage({ content, language, onNavigate }: WorkPageProps) {
       ? work.projects
       : work.projects.filter((project) => project.category === activeFilter);
 
-  const workColors = ['#3B82F6', '#F97316', '#10B981'];
+  const workColors = ['#3B82F6', '#F97316', '#10B981', '#8B5CF6'];
 
   return (
     <div>

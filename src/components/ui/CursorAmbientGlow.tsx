@@ -94,22 +94,20 @@ export function CursorAmbientGlow() {
     >
       <div
         ref={outerRef}
-        className="absolute top-0 left-0 h-[360px] w-[360px] rounded-full opacity-0 transition-opacity duration-300"
+        className="absolute top-0 left-0 h-[360px] w-[360px] rounded-full opacity-0 transition-opacity duration-200"
         style={{
           background:
-            'radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent) 0%, color-mix(in srgb, var(--accent) 3.5%, transparent) 44%, transparent 72%)',
-          mixBlendMode: 'screen',
-          willChange: 'transform, opacity',
+            'radial-gradient(circle, color-mix(in srgb, var(--accent) 10%, transparent) 0%, color-mix(in srgb, var(--accent) 3.5%, transparent) 44%, transparent 72%)',
+          willChange: 'transform',
         }}
       />
       <div
         ref={innerRef}
-        className="absolute top-0 left-0 h-[150px] w-[150px] rounded-full opacity-0 transition-opacity duration-200"
+        className="absolute top-0 left-0 h-[150px] w-[150px] rounded-full opacity-0 transition-opacity duration-150"
         style={{
           background:
-            'radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 68%)',
-          mixBlendMode: 'screen',
-          willChange: 'transform, opacity',
+            'radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 68%)',
+          willChange: 'transform',
         }}
       />
     </div>
